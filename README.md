@@ -45,6 +45,8 @@ the menu bar.
 
 - **The icon moves when something moves.** During motion the signal inside the house turns red and grows, in the Dock and in
   the menu bar. The house is dimmed while Stepwave cannot tell, for example during a test.
+- **A blue dot says that it measures.** For as long as readings arrive, the dot inside the house in the menu bar is blue and
+  pulses. When none have arrived for 3 seconds, for example because WiFi is off, the dot is plain and stands still.
 - **A click on the house opens a panel** with what is going on right now and the settings you reach for most, so the window
   can stay closed.
 - **Closing the window does not stop it.** Stepwave keeps measuring. The Dock icon goes away and the house in the menu bar
@@ -52,7 +54,7 @@ the menu bar.
 - **To stop it,** press ⌘Q or click **Quit** in the panel.
 
 If the Mac is set to reduce motion (**System Settings › Accessibility › Motion**), the icons stand still and show the whole
-signal instead.
+signal, or the full blue dot, instead.
 
 ### The panel
 

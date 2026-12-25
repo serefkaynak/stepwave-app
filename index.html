@@ -191,6 +191,10 @@ h3 { font-size: 1.2rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.
 
 @keyframes near { 0% { opacity: 0; } 25%, 100% { opacity: 1; } }
 @keyframes far { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.houses.bar svg { width: 5.5rem; height: auto; }
+/* The dot of the real icon: from small and faint to large and full, and back, in 2 seconds */
+@keyframes beat { 0%, 12% { transform: scale(0.55); opacity: 0.5; } 45%, 57% { transform: scale(1); opacity: 1; } 90%, 100% { transform: scale(0.55); opacity: 0.5; } }
+.bar-measuring .beat { transform-box: fill-box; transform-origin: center; animation: beat 2s ease-in-out infinite; }
 .house-moving .near { animation: near 1.6s steps(1) infinite; }
 .house-moving .far { animation: far 1.6s steps(1) infinite; }
 
@@ -222,7 +226,7 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .button { transition: none; }
-  .house-moving .near, .house-moving .far { animation: none; }
+  .house-moving .near, .house-moving .far, .bar-measuring .beat { animation: none; }
 }
 </style>
 </head>
@@ -250,9 +254,9 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
       <h1>See motion at home in the swing of your WiFi signal.</h1>
       <p class="lead">Stepwave watches how much the signal swings and says so when something moves. No camera and no extra hardware: a Mac on WiFi is enough.</p>
       <div class="actions">
-        <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.8.0/Stepwave-0.8.0-mac.zip" data-download="mac">
+        <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.8.1/Stepwave-0.8.1-mac.zip" data-download="mac">
           <span>Download for Mac</span>
-          <span class="sub">Version <span data-version>0.8.0</span>, about 1 MB</span>
+          <span class="sub">Version <span data-version>0.8.1</span>, about 1 MB</span>
         </a>
         <a class="button" href="#how">
           <span>How it decides</span>
@@ -388,6 +392,36 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
             </div>
           </li>
           <li>
+            <h3>A blue dot says that it measures</h3>
+            <p>For as long as readings arrive, the dot inside the house in the menu bar is blue and pulses. When none arrive, for example because WiFi is off, it is plain and stands still.</p>
+            <div class="houses bar">
+              <figure>
+                <svg class="bar-measuring" viewBox="-7 -4 32 26" role="img" aria-label="The house in the menu bar while Stepwave measures: its dot is blue and pulses">
+                  <rect x="-7" y="-4" width="32" height="26" rx="6" fill="#1c1c1e"/>
+                  <g fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3.4 7.9V15.6H14.6V7.9"/>
+                    <path d="M1.7 8.7L9 2.3L16.3 8.7"/>
+                  </g>
+                  <circle class="beat" cx="9" cy="12.8" r="2" fill="#5ca0ff"/>
+                </svg>
+                <figcaption>Measuring</figcaption>
+              </figure>
+              <figure>
+                <svg viewBox="-7 -4 32 26" role="img" aria-label="The house in the menu bar while no readings arrive: dimmed, with a plain dot">
+                  <rect x="-7" y="-4" width="32" height="26" rx="6" fill="#1c1c1e"/>
+                  <g opacity="0.4">
+                    <g fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3.4 7.9V15.6H14.6V7.9"/>
+                      <path d="M1.7 8.7L9 2.3L16.3 8.7"/>
+                    </g>
+                    <circle cx="9" cy="12.8" r="1.1" fill="#fff"/>
+                  </g>
+                </svg>
+                <figcaption>No readings</figcaption>
+              </figure>
+            </div>
+          </li>
+          <li>
             <h3>A click on the house opens a panel</h3>
             <p>It shows what is going on right now and the latest motion, and it holds the settings you reach for most: the signal source, the sensitivity, and whether Stepwave opens at login.</p>
           </li>
@@ -407,8 +441,8 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
       <div class="ways">
         <article class="way">
           <h3>Mac app</h3>
-          <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.8.0/Stepwave-0.8.0-mac.zip" data-download="mac">
-            <span>Download Stepwave <span data-version>0.8.0</span> for Mac</span>
+          <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.8.1/Stepwave-0.8.1-mac.zip" data-download="mac">
+            <span>Download Stepwave <span data-version>0.8.1</span> for Mac</span>
             <span class="sub">ZIP file, about 1 MB</span>
           </a>
           <ol>
