@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Stepwave: a house with a signal inside">
+  <!-- The app icon. app/build.sh makes the icon of Stepwave.app from it. By turning the lines marked
+       wave-near and wave-far red and leaving one or both of them out, it also makes the steps of the
+       signal that grows in the Dock during motion. So keep each of those two on a line of its own. -->
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#25473d"/>
+      <stop offset="1" stop-color="#0f211c"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#ground)"/>
+  <g fill="none" stroke="#e6f0eb" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M306 452V770H718V452" stroke-width="50"/>
+    <path d="M232 490L512 238L792 490" stroke-width="50"/>
+    <path id="wave-near" d="M597.1 623.5A108 108 0 0 0 426.9 623.5" stroke-width="36"/>
+    <path id="wave-far" d="M659.1 566.6A192 192 0 0 0 364.9 566.6" stroke-width="36" stroke-opacity=".6"/>
+  </g>
+  <circle cx="512" cy="690" r="42" fill="#ec6645"/>
+</svg>
