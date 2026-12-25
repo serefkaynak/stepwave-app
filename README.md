@@ -4,7 +4,18 @@
 </picture>
 
 Stepwave tells you whether something moves at home by watching how much your WiFi signal swings. There is no camera and no extra
-hardware, a Mac on WiFi is enough. It sits in the menu bar as a small house.
+hardware, a Mac on WiFi is enough. It sits in the menu bar as a small house, and it can pass the word on: as a notification, to
+your phone, or to Home Assistant.
+
+| | |
+| --- | --- |
+| **Price** | Free |
+| **Needs** | macOS 11 or later and [Node.js](https://nodejs.org/) 18.17 or later. The download is about 1 MB |
+| **Checked by Apple** | Signed with a Developer ID and notarized |
+| **Asks for** | No account and no password. Permission to show notifications, once you turn messages on |
+| **Sends out** | Nothing, until you give it an address for messages or an MQTT broker. No cloud, no telemetry |
+| **Notices** | Motion. Not a person who sits still, not who it is, not how many |
+| **Is not** | An alarm system, or a way to look after someone. See [Limits](#limits) |
 
 **[Download Stepwave for the Mac](https://github.com/serefkaynak/stepwave-app/releases/latest)** · **[Website](https://serefkaynak.github.io/stepwave-app/)**
 
@@ -17,6 +28,8 @@ hardware, a Mac on WiFi is enough. It sits in the menu bar as a small house.
 1. Download `Stepwave-<version>-mac.zip` from the [latest release](https://github.com/serefkaynak/stepwave-app/releases/latest).
 2. Unpack it and move **Stepwave** to your Applications folder.
 3. Open it. macOS asks once whether you want to open an app from the internet.
+4. Stepwave first asks who else lives with you, see [The people you live with](#the-people-you-live-with). Then it starts
+   measuring.
 
 Stepwave needs macOS 11 or later and [Node.js](https://nodejs.org/) 18.17 or later. It tells you if it cannot find Node.js.
 
@@ -49,6 +62,7 @@ the menu bar.
   pulses. When none have arrived for 3 seconds, for example because WiFi is off, the dot is plain and stands still.
 - **A click on the house opens a panel** with what is going on right now and the settings you reach for most, so the window
   can stay closed.
+- **It can send messages** when something moves, see [Messages](#messages). It sends none until you pick a time.
 - **Closing the window does not stop it.** Stepwave keeps measuring. The Dock icon goes away and the house in the menu bar
   stays. To get the window back, open the app again or click **Open Stepwave** in the panel.
 - **To stop it,** press ⌘Q or click **Quit** in the panel.
@@ -66,6 +80,7 @@ signal, or the full blue dot, instead.
 | **Latest motion** | The three latest motions, with their room once the rooms are known |
 | **Signal source** | Switches between the sources below |
 | **Sensitivity** | The same slider as on the page |
+| **Tell me about motion** | Never, always, or between the two times set in the window. Shown once messages have somewhere to go |
 | **Record the empty home (30 minutes)** | Start it as you leave. While it runs, **Stop the recording** takes its place |
 | **Cancel the test**, **Cancel the room walk** | Shown instead while one of them runs. Both are started in the window, because they need its voice prompts |
 | **Open at login** | Starts Stepwave whenever you log in to the Mac, without the window |
@@ -77,6 +92,80 @@ with **Open Stepwave** and **Quit Stepwave**. The panel is light or dark like th
 
 Not tried yet: Esc to close the panel, the panel on a second screen, and logging out and in again after **Open at login**.
 
+## Messages
+
+Under **Settings** in the window, **Messages** decides when Stepwave speaks up by itself. It says nothing until you pick a time.
+
+| Setting | What it does |
+| --- | --- |
+| **Tell me about motion** | **Never**, **Always** (switch it on as you leave and off when you are back), or **Every day between** two times, 23:00 and 07:00 unless you change them. The panel has the same switch |
+| **Only motion that lasts** | Leaves out motion that is over within 5, 10 or 20 seconds. A pet that walks by is often gone sooner than a person. Stepwave cannot tell the two apart, this only drops what is short, whoever it was. The message then comes that much later |
+| **At most one message every** | 1 to 60 minutes, 10 unless you change it. Motion in between is still in the history |
+| **Tell me when nothing has moved for** | A message after 4, 8, 12 or 18 hours without motion, at any time of day. Only time in which Stepwave was measuring counts: not while the Mac slept or WiFi was off |
+| **Notifications on this computer** | A notification of macOS for each message. macOS asks once whether Stepwave may show them. If you said no, allow it under **System Settings › Notifications › Stepwave** |
+| **And to this address** | Every message also goes to this web address by POST, see below. Off while it is empty |
+| **Send a test message** | Sends one right now, to check that it arrives. The line below says how it went |
+
+A message says "Motion at home" and since when, or "No motion for 8 hours" and when the last motion was. With a simulated
+signal it begins with "Simulation".
+
+The quiet message cannot stand in for looking after a person. Stepwave misses someone who sits or lies still, so "no motion"
+never means "nobody there" or "something is wrong", and a message that does not come never means that all is well.
+
+### To your phone, through a web address
+
+Stepwave has no server and no app for the phone. To reach your phone it hands each message to an address you choose, and a
+service of your choice takes it from there. The message leaves your Mac at that moment, and goes to that address only.
+
+| Service | Address | Sent as |
+| --- | --- | --- |
+| [ntfy](https://ntfy.sh/) | `https://ntfy.sh/<a topic name that is hard to guess>` | plain text |
+| A Telegram bot | `https://api.telegram.org/bot<token>/sendMessage?chat_id=<chat>&text={text}` | either |
+| Home Assistant, webhook trigger | `http://<home assistant>:8123/api/webhook/<webhook id>` | JSON |
+
+Stepwave puts the message where the address says `{text}`. As plain text, the body of the request is the same sentence. As
+JSON it looks like this:
+
+```json
+{
+  "app": "Stepwave",
+  "event": "motion",
+  "title": "Motion at home",
+  "text": "Motion at home. Since 23:41.",
+  "detail": "Since 23:41.",
+  "at": "2026-12-25T20:41:07.000Z"
+}
+```
+
+`event` is `motion`, `quiet` or `test`. With rooms set up and a walk that worked, `room` names the most likely one.
+
+Anyone who knows the address can read along or send messages of their own, so treat it like a password. It is kept in
+`preferences.json`, see [Your data](#your-data).
+
+Tried so far: sending as JSON, as plain text and with `{text}` to a receiver on the same Mac. Not tried yet: ntfy, Telegram
+and Home Assistant themselves, and whether the notification of macOS really appears.
+
+### Home Assistant, through MQTT
+
+Under **Settings › Home Assistant**, enter the address of the MQTT broker that Home Assistant uses, for example
+`mqtt://192.168.1.10`, or `mqtts://` for a broker that speaks TLS, with user name and password if it asks for them. Stepwave
+then appears in Home Assistant by itself, as a device called **Stepwave** with one motion sensor.
+
+| Topic | Says |
+| --- | --- |
+| `stepwave/<id>/motion` | `ON` during motion, `OFF` otherwise |
+| `stepwave/<id>/available` | `online` while Stepwave measures. `offline` while it cannot tell (no readings, a test is running) or does not run, so that an automation does not take silence for calm |
+| `homeassistant/binary_sensor/stepwave_<id>/motion/config` | What Home Assistant needs to set the sensor up by itself |
+
+`<id>` is made up once for your copy of Stepwave. **Settings** shows both topics, so any other program that speaks MQTT can
+use them too. All three are kept by the broker, so that whoever connects later learns the current state.
+
+The line under the form says whether the broker took the connection, and if not, why. If it is lost, Stepwave tries again by
+itself. The password is kept in `preferences.json`, readable for your user only, and is never shown again.
+
+Tried so far: with a Mosquitto broker on the same Mac, with and without a password. Not tried: Home Assistant itself, and a
+broker with TLS.
+
 ## Signal sources
 
 You pick the source under **Settings** in the window or in the panel. Each source keeps its own test, settings and history.
@@ -84,17 +173,24 @@ You pick the source under **Settings** in the window or in the panel. Each sourc
 | Source | Measures with | Tried so far |
 | --- | --- | --- |
 | **Mac, staying on WiFi** | The WiFi connection of the Mac. WiFi keeps working | At home on a MacBook |
-| **Cisco AP** | A Cisco access point in sniffer mode, see below | Only with a stand-in for the access point |
-| **Mac, listening mode** | Does not work from the app yet: macOS asks for a password that the app has no place for | |
+| **Cisco AP**, experimental | A Cisco access point in sniffer mode, see below | Only with a stand-in for the access point |
+| **Mac, listening mode**, experimental | Does not work from the app yet: macOS asks for a password that the app has no place for | |
+
+The experimental sources are hidden until you tick **Show the experimental sources** under **Settings**. They listen to every
+device on the WiFi channel, also to those of other people, and they were tried far less. Use them on your own network only,
+and tell the people whose devices are on it. Listening on a network that is not yours is against the law in many countries.
 
 ## Rooms in 3D, with a Cisco access point
+
+**Experimental.** Which room the motion is in was so far only checked in a simulation. Take it as a guess.
 
 The Mac's own connection is a single signal: the one between the Mac and the router. An access point in sniffer mode measures
 every packet heard on the channel. Each device that stays in place (router, TV, camera, printer) becomes a separate link that
 watches the path between it and the access point. Phones, watches and laptops use random addresses and are skipped. Taken
 together, those links show which room the motion is in.
 
-A listener hears the packets of everyone on that channel. On a network that is not yours, ask for permission first.
+A listener hears the packets of everyone on that channel, also of neighbours and guests. Stepwave reads only how strong each
+packet was and never looks inside, but that is no permission: use it on your own network only.
 
 This works with access points such as the C9130AX behind a Catalyst 9800 or AireOS WLC. **An embedded WLC (EWC) does not
 work.** If the WLC runs inside an access point (its page says "Embedded Wireless Controller"), Cisco does not support sniffer
@@ -156,18 +252,43 @@ with a threshold chosen without that pair. One disturbed round does not spoil it
 ## Limits
 
 - It detects motion, not presence. Someone who sits still or sleeps is invisible.
-- It cannot tell how many people there are or who they are.
-- Pets, fans and curtains can cause false alarms. So can whoever sits at the Mac: movement right next to it counts most.
+- It cannot tell how many people there are or who they are, and it cannot tell a person from a pet.
+- It misses motion. What happens away from the line between the Mac and the router changes the signal least, and is the first
+  to go unnoticed.
+- Pets, fans and curtains can cause false alarms. So can whoever sits at the Mac: movement right next to it counts most. It
+  works best on a Mac that stays in one place and that nobody is using.
+- Walls do not stop it. Movement in the next room or at the neighbours' can show up. Lower the sensitivity if it does.
 - The usual thresholds rest on little evidence so far: 3× on recordings from one home and one office, 2× on simulated homes.
 - macOS reports the connected signal coarsely, in steps of 1 dB, and some cards rarely refresh it. On some Macs this does not
   work at all. The test is there to find out.
-- Do not use it as a burglar alarm.
-- Tell the people you live with. The history shows when someone was up, and with an access point also in which room.
+- It is not an alarm system and it does not look after anyone. Do not rely on it to catch a burglar or to watch over a person
+  who needs care.
+- It only measures while the Mac is awake and on WiFi.
+
+## The people you live with
+
+Stepwave says something about everyone at home: when they get up, when they are out, when they come back. Before its first
+start it therefore asks who else lives with you.
+
+- **Tell them before you turn it on,** and whoever stays for longer. There is a [note for them](https://serefkaynak.github.io/stepwave-app/note.html)
+  that says what Stepwave does and what it cannot do. **Settings** has the same note to copy.
+- **Do not use it to watch someone who does not know.** In many countries that is against the law, and it is not what Stepwave
+  is for.
+- The house in the menu bar is there for them too. Stepwave has no setting that hides it.
+- The list of motions can be cleared, but not without a trace: the page then says when that was done.
 
 ## Your data
 
-Everything stays on your Mac, in `~/Library/Application Support/Stepwave`. Nothing is sent to the internet, and the page only
-opens on this Mac. Each source has its own folder there:
+Everything stays on your Mac, in `~/Library/Application Support/Stepwave`, and the page only opens on this Mac. There is no
+account, no cloud and no telemetry: Stepwave has no server to send anything to.
+
+Something leaves the Mac only once you connect it yourself, see [Messages](#messages): each message to the web address you
+gave, and the state of the motion sensor to your MQTT broker. Both are empty until you fill them in.
+
+`preferences.json` in that folder holds what you chose for the whole app: your answer about the people you live with, when to
+send messages, the web address, and the address, user name and password of the broker. Only your user can read it.
+
+Each source has its own folder there:
 
 | File | Content |
 | --- | --- |

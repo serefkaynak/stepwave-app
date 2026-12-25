@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stepwave: see motion at home in your WiFi signal</title>
-<meta name="description" content="Stepwave tells you whether something moves at home by watching how much your WiFi signal swings. No camera, no extra hardware. A free app for the Mac.">
+<meta name="description" content="Stepwave tells you whether something moves at home by watching how much your WiFi signal swings. No camera, no extra hardware, no account. A free app for the Mac that can tell your phone or Home Assistant.">
 <link rel="canonical" href="https://serefkaynak.github.io/stepwave-app/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -178,6 +178,13 @@ h3 { font-size: 1.2rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.
 @media (min-width: 48rem) { .more { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .more p { margin-top: 0.5rem; }
 .tried { color: var(--soft); }
+.tag { margin-left: 0.3rem; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; color: var(--move); white-space: nowrap; }
+.tell { display: grid; gap: 2rem clamp(1.5rem, 4vw, 3rem); margin-top: 3rem; }
+@media (min-width: 40rem) { .tell { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 62rem) { .tell { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tell li { border-top: 3px solid var(--rule); padding-top: 1rem; }
+.tell p { margin-top: 0.5rem; }
+.tell .tried { margin-top: 0.5rem; font-size: 0.9375rem; }
 
 .mac { display: grid; gap: 3rem clamp(2rem, 6vw, 5rem); align-items: center; }
 @media (min-width: 54rem) { .mac { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); } }
@@ -241,6 +248,7 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
     <ul>
       <li><a href="#how">How it decides</a></li>
       <li><a href="#mac">On the Mac</a></li>
+      <li><a href="#tell">Messages</a></li>
       <li><a href="#get">Get it</a></li>
       <li><a href="#limits">Limits</a></li>
       <li><a href="https://github.com/serefkaynak/stepwave-app">GitHub</a></li>
@@ -254,15 +262,15 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
       <h1>See motion at home in the swing of your WiFi signal.</h1>
       <p class="lead">Stepwave watches how much the signal swings and says so when something moves. No camera and no extra hardware: a Mac on WiFi is enough.</p>
       <div class="actions">
-        <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.8.1/Stepwave-0.8.1-mac.zip" data-download="mac">
+        <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.9.0/Stepwave-0.9.0-mac.zip" data-download="mac">
           <span>Download for Mac</span>
-          <span class="sub">Version <span data-version>0.8.1</span>, about 1 MB</span>
+          <span class="sub">Version <span data-version>0.9.0</span>, about 1 MB</span>
         </a>
         <a class="button" href="#how">
           <span>How it decides</span>
         </a>
       </div>
-      <p class="fine">Free. What it measures stays on your Mac.</p>
+      <p class="fine">Free, signed and notarized, for macOS 11 or later. No account, no cloud, nothing that reports back to anyone. It notices motion, not a person who sits still, and it is no alarm system: <a href="#limits">what it cannot do</a>.</p>
     </div>
 
     <figure class="instrument">
@@ -330,7 +338,7 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
 
       <figure class="shot">
         <img src="panel.png" width="1600" height="1512" loading="lazy" alt="The page during motion: a red headline, the signal strength of the last two minutes, and a figure in a 3D model of the home">
-        <figcaption>The page during motion, here with simulated data. The 3D model of the rooms needs a listening access point.</figcaption>
+        <figcaption>The page during motion, here with simulated data. The 3D model of the rooms needs a listening access point and is experimental.</figcaption>
       </figure>
 
       <div class="more">
@@ -343,8 +351,8 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
           <p>The signal of the last 24 hours, and every motion with the time it began and how long it lasted.</p>
         </div>
         <div>
-          <h3>Which room it is in</h3>
-          <p>A Cisco access point in sniffer mode hears every device that stays in place. After a walk through your rooms, a figure in a 3D model stands in the most likely one. <span class="tried">So far this was only checked on simulated homes.</span></p>
+          <h3>Which room it is in <span class="tag">experimental</span></h3>
+          <p>A Cisco access point in sniffer mode hears every device that stays in place. After a walk through your rooms, a figure in a 3D model stands in the most likely one. <span class="tried">So far this was only checked on simulated homes, so take it as a guess. It is off until you ask for it in the settings.</span></p>
         </div>
       </div>
     </div>
@@ -423,14 +431,50 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
           </li>
           <li>
             <h3>A click on the house opens a panel</h3>
-            <p>It shows what is going on right now and the latest motion, and it holds the settings you reach for most: the signal source, the sensitivity, and whether Stepwave opens at login.</p>
+            <p>It shows what is going on right now and the latest motion, and it holds the settings you reach for most: the signal source, the sensitivity, when to send messages, and whether Stepwave opens at login.</p>
           </li>
         </ul>
       </div>
       <figure class="panel-shot">
-        <img src="menu-panel.png" width="772" height="1590" loading="lazy" alt="The panel under the menu bar icon: the headline No motion, a small chart of signal strength and activity, the latest motion, and controls for the signal source and the sensitivity">
+        <img src="menu-panel.png" width="772" height="1660" loading="lazy" alt="The panel under the menu bar icon: the headline No motion, a small chart of signal strength and activity, the latest motion, and controls for the signal source, the sensitivity and when to send messages">
         <figcaption>The panel, here with the simulation.</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <section class="part" id="tell">
+    <div class="wrap">
+      <h2>It can tell you, your phone and your smart home</h2>
+      <p class="intro">Stepwave says nothing by itself until you pick a time. From then on it shows a notification on the Mac when something moves, and passes the word on to wherever you point it.</p>
+      <ul class="tell">
+        <li>
+          <h3>While you are away, or at night</h3>
+          <p>Switch messages on as you leave and off when you are back, or have them every day between two times you pick, 23:00 to 07:00 for one. At most one every 10 minutes, unless you choose otherwise.</p>
+        </li>
+        <li>
+          <h3>Only motion that lasts</h3>
+          <p>A pet that walks by is often gone sooner than a person. Stepwave cannot tell the two apart, but it can leave out whatever is over within 5, 10 or 20 seconds.</p>
+        </li>
+        <li>
+          <h3>When nothing has moved</h3>
+          <p>A message after 4, 8, 12 or 18 hours without motion. Only time in which Stepwave was measuring counts.</p>
+          <p class="tried">It misses someone who sits or lies still, so this cannot stand in for looking after a person.</p>
+        </li>
+        <li>
+          <h3>To your phone</h3>
+          <p>Give it a web address and every message goes there too: to <a href="https://ntfy.sh/">ntfy</a>, a Telegram bot, a webhook of Home Assistant, or whatever else takes a POST.</p>
+          <p class="tried">Off until you fill it in. Tried with a receiver on the same Mac, not yet with those services themselves.</p>
+        </li>
+        <li>
+          <h3>To Home Assistant</h3>
+          <p>Give it the address of your MQTT broker, and a motion sensor called Stepwave shows up in Home Assistant by itself, ready for your automations.</p>
+          <p class="tried">Off until you fill it in. Tried with a Mosquitto broker, not yet with Home Assistant itself.</p>
+        </li>
+        <li>
+          <h3>Nothing behind your back</h3>
+          <p>Messages go from your Mac straight to the address you gave, and to nobody else. Stepwave has no server of its own.</p>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -441,8 +485,8 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
       <div class="ways">
         <article class="way">
           <h3>Mac app</h3>
-          <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.8.1/Stepwave-0.8.1-mac.zip" data-download="mac">
-            <span>Download Stepwave <span data-version>0.8.1</span> for Mac</span>
+          <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.9.0/Stepwave-0.9.0-mac.zip" data-download="mac">
+            <span>Download Stepwave <span data-version>0.9.0</span> for Mac</span>
             <span class="sub">ZIP file, about 1 MB</span>
           </a>
           <ol>
@@ -461,6 +505,10 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
             <dd>Apple has checked the app for known malware.</dd>
           </div>
           <div>
+            <dt>What it asks for</dt>
+            <dd>No account and no password. macOS asks whether Stepwave may show notifications, once, when you turn messages on.</dd>
+          </div>
+          <div>
             <dt>Tried so far</dt>
             <dd>On one MacBook with Apple silicon and macOS 27. The part for Intel Macs is built along but was never run. If it does not work on yours, please <a href="https://github.com/serefkaynak/stepwave-app/issues">open an issue</a> and say what happened.</dd>
           </div>
@@ -470,7 +518,7 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
           </div>
         </dl>
       </div>
-      <p class="fine">The <a href="https://github.com/serefkaynak/stepwave-app#readme">manual on GitHub</a> covers the panel, the test, a listening access point and how to remove the app.</p>
+      <p class="fine">The <a href="https://github.com/serefkaynak/stepwave-app#readme">manual on GitHub</a> covers the panel, the test, messages, Home Assistant, a listening access point and how to remove the app.</p>
     </div>
   </section>
 
@@ -481,10 +529,12 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
       <ul class="limits">
         <li><strong>It detects motion, not presence.</strong> Someone who sits still or sleeps is invisible.</li>
         <li><strong>It cannot count or recognize people.</strong> It does not know how many there are or who they are.</li>
-        <li><strong>False alarms happen.</strong> Pets, fans and curtains can cause them. So can whoever sits at the Mac: movement right next to it counts most.</li>
+        <li><strong>It misses motion.</strong> What happens away from the line between the Mac and the router changes the signal least, and is the first to go unnoticed.</li>
+        <li><strong>False alarms happen.</strong> Pets, fans and curtains can cause them. So can whoever sits at the Mac: movement right next to it counts most. It works best on a Mac that stays in one place and that nobody is using.</li>
+        <li><strong>Walls do not stop it.</strong> Radio waves pass through them, so movement in the next room or at the neighbours' can show up. Lower the sensitivity if it does.</li>
         <li><strong>Some Macs measure too coarsely.</strong> macOS reports the signal in steps of 1 dB, and some WiFi cards rarely refresh it. The 3-minute test is there to find out.</li>
         <li><strong>The thresholds rest on little evidence so far.</strong> Recordings from one home and one office, and simulated homes.</li>
-        <li><strong>It is not a burglar alarm.</strong> Do not use it as one.</li>
+        <li><strong>It is not an alarm system, and it does not look after anyone.</strong> Do not rely on it to catch a burglar or to watch over a person who needs care.</li>
       </ul>
     </div>
   </section>
@@ -493,9 +543,10 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
     <div class="wrap private">
       <h2>What it measures stays with you</h2>
       <div class="text">
-        <p>Everything Stepwave records is kept in a folder on your Mac. Nothing is sent to the internet, and the page only opens on that Mac.</p>
+        <p>Everything Stepwave records is kept in a folder on your Mac, and the page only opens on that Mac. There is no account, no cloud and no telemetry: Stepwave has no server to send anything to.</p>
+        <p>Something leaves the Mac only once you connect it yourself, to an address for messages or to an MQTT broker. Both are empty until you fill them in, and what goes out is the message: that something moved, and since when.</p>
         <p>With a listening access point, Stepwave never looks inside packets, and the addresses of devices are scrambled before they are saved. Such a listener does hear the packets of everyone on its channel, so on a network that is not yours, ask for permission first.</p>
-        <p>And tell the people you live with. The history shows when someone was up.</p>
+        <p>And tell the people you live with. The history shows when someone was up, and they have a say in that. Stepwave asks about them before its first start, and there is <a href="note.html">a note for them</a> that says what it does and what it cannot do.</p>
       </div>
     </div>
   </section>
