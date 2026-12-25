@@ -19,6 +19,8 @@ your phone, or to Home Assistant.
 
 **[Download Stepwave for the Mac](https://github.com/serefkaynak/stepwave-app/releases/latest)** · **[Website](https://serefkaynak.github.io/stepwave-app/)**
 
+This manual in other languages: [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
+
 ![The page during motion: a red headline, the signal strength of the last two minutes, and a figure in a 3D model of the home](panel.png)
 
 *The page during motion, here with simulated data.*
@@ -137,7 +139,7 @@ JSON it looks like this:
 }
 ```
 
-`event` is `motion`, `quiet` or `test`. With rooms set up and a walk that worked, `room` names the most likely one.
+`event` is `motion`, `quiet` or `test`. `title`, `text` and `detail` come in the language Stepwave speaks. With rooms set up and a walk that worked, `room` names the most likely one.
 
 Anyone who knows the address can read along or send messages of their own, so treat it like a password. It is kept in
 `preferences.json`, see [Your data](#your-data).
@@ -165,6 +167,18 @@ itself. The password is kept in `preferences.json`, readable for your user only,
 
 Tried so far: with a Mosquitto broker on the same Mac, with and without a password. Not tried: Home Assistant itself, and a
 broker with TLS.
+
+## Language
+
+Stepwave speaks English, Turkish, German, French and Japanese. It follows the language of your Mac. To pick another one:
+
+- **Settings › Language** in the window changes the page, the panel, the messages and the voice of the test.
+- The menus of the app itself follow macOS: **System Settings › General › Language & Region › Applications** sets a language
+  for Stepwave alone.
+
+The translations were made by machine and have not been checked by native speakers yet. If something reads wrong, please
+[open an issue](https://github.com/serefkaynak/stepwave-app/issues). The voice prompts use the voice macOS has for that
+language. Not tried yet: the prompts in any language but English.
 
 ## Signal sources
 

@@ -6,6 +6,12 @@
 <title>Stepwave: see motion at home in your WiFi signal</title>
 <meta name="description" content="Stepwave tells you whether something moves at home by watching how much your WiFi signal swings. No camera, no extra hardware, no account. A free app for the Mac that can tell your phone or Home Assistant.">
 <link rel="canonical" href="https://serefkaynak.github.io/stepwave-app/">
+<link rel="alternate" hreflang="en" href="https://serefkaynak.github.io/stepwave-app/">
+<link rel="alternate" hreflang="tr" href="https://serefkaynak.github.io/stepwave-app/tr/">
+<link rel="alternate" hreflang="de" href="https://serefkaynak.github.io/stepwave-app/de/">
+<link rel="alternate" hreflang="fr" href="https://serefkaynak.github.io/stepwave-app/fr/">
+<link rel="alternate" hreflang="ja" href="https://serefkaynak.github.io/stepwave-app/ja/">
+<link rel="alternate" hreflang="x-default" href="https://serefkaynak.github.io/stepwave-app/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#eef3f0" media="(prefers-color-scheme: light)">
@@ -29,6 +35,16 @@
   font-display: swap;
   font-weight: 200 800;
   src: url(fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* The letters beyond those of English, French and German: ğ, ş, İ and their like */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 
 :root {
@@ -229,6 +245,9 @@ h3 { font-size: 1.2rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.
 footer { border-top: 1px solid var(--rule); padding-block: 2.5rem 3.5rem; font-size: 0.9375rem; color: var(--soft); }
 footer .wrap { display: grid; gap: 1rem; }
 footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink); }
+.langs [aria-current] { font-weight: 700; text-decoration: none; }
+/* Shown to a visitor whose browser asks for another language this page comes in */
+.also { background: var(--sheet); border-bottom: 1px solid var(--rule); padding: 0.6rem 1.25rem; text-align: center; font-size: 1rem; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -239,6 +258,7 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
+<p class="also" data-also hidden></p>
 
 <header class="wrap top">
   <a class="mark" href="./" aria-label="Stepwave, to the top of this page">
@@ -262,9 +282,9 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
       <h1>See motion at home in the swing of your WiFi signal.</h1>
       <p class="lead">Stepwave watches how much the signal swings and says so when something moves. No camera and no extra hardware: a Mac on WiFi is enough.</p>
       <div class="actions">
-        <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.9.0/Stepwave-0.9.0-mac.zip" data-download="mac">
+        <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.10.0/Stepwave-0.10.0-mac.zip" data-download="mac">
           <span>Download for Mac</span>
-          <span class="sub">Version <span data-version>0.9.0</span>, about 1 MB</span>
+          <span class="sub">Version <span data-version>0.10.0</span>, about 1 MB</span>
         </a>
         <a class="button" href="#how">
           <span>How it decides</span>
@@ -277,7 +297,7 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
       <div class="scope" aria-hidden="true">
         <p class="sim">Simulation: not a real measurement.</p>
         <div class="readout">
-          <p class="state" data-state>No motion</p>
+          <p class="state" data-state data-still="No motion" data-moving="Motion">No motion</p>
           <p class="level">Activity <span data-level>1.0×</span> the quiet level</p>
           <div class="chart">
             <p class="chart-title"><b>Signal strength (dBm)</b></p>
@@ -485,8 +505,8 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
       <div class="ways">
         <article class="way">
           <h3>Mac app</h3>
-          <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.9.0/Stepwave-0.9.0-mac.zip" data-download="mac">
-            <span>Download Stepwave <span data-version>0.9.0</span> for Mac</span>
+          <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.10.0/Stepwave-0.10.0-mac.zip" data-download="mac">
+            <span>Download Stepwave <span data-version>0.10.0</span> for Mac</span>
             <span class="sub">ZIP file, about 1 MB</span>
           </a>
           <ol>
@@ -511,6 +531,10 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
           <div>
             <dt>Tried so far</dt>
             <dd>On one MacBook with Apple silicon and macOS 27. The part for Intel Macs is built along but was never run. If it does not work on yours, please <a href="https://github.com/serefkaynak/stepwave-app/issues">open an issue</a> and say what happened.</dd>
+          </div>
+          <div>
+            <dt>Languages</dt>
+            <dd>English, Turkish, German, French and Japanese. Stepwave follows the language of your Mac, and you can pick another in its settings. The translations were made by machine and have not been checked by native speakers yet.</dd>
           </div>
           <div>
             <dt>Mac only</dt>
@@ -559,9 +583,36 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
       <li><a href="https://github.com/serefkaynak/stepwave-app/releases">All releases</a></li>
       <li><a href="https://github.com/serefkaynak/stepwave-app/issues">Report a problem</a></li>
     </ul>
+    <ul class="langs" aria-label="Languages">
+      <li><a href="./" lang="en" hreflang="en" data-also="This page is available in English" aria-current="true">English</a></li>
+      <li><a href="tr/" lang="tr" hreflang="tr" data-also="Bu sayfanın Türkçesi var">Türkçe</a></li>
+      <li><a href="de/" lang="de" hreflang="de" data-also="Diese Seite gibt es auch auf Deutsch">Deutsch</a></li>
+      <li><a href="fr/" lang="fr" hreflang="fr" data-also="Cette page existe aussi en français">Français</a></li>
+      <li><a href="ja/" lang="ja" hreflang="ja" data-also="このページには日本語版があります">日本語</a></li>
+    </ul>
     <p>This page sets no cookies and loads nothing from other sites. It is set in Atkinson Hyperlegible Next, used under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
   </div>
 </footer>
+
+<script>
+// A visitor whose browser asks for another language of this page is told that it exists
+(() => {
+  const here = document.documentElement.lang;
+  for (const wanted of navigator.languages ?? []) {
+    const code = wanted.toLowerCase().split('-')[0];
+    if (code === here) return;
+    const link = document.querySelector(`.langs a[hreflang="${code}"]`);
+    if (!link) continue;
+    const offer = link.cloneNode();
+    offer.removeAttribute('aria-current');
+    offer.textContent = link.dataset.also;
+    const line = document.querySelector('[data-also]');
+    line.append(offer);
+    line.hidden = false;
+    return;
+  }
+})();
+</script>
 
 <script>
 // The instrument at the top: a made-up signal, judged by the rule the program itself uses. Ten readings
@@ -692,7 +743,7 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink
     const say = `${moving}${score.toFixed(1)}`;
     if (say === said) return;
     said = say;
-    word.textContent = moving ? 'Motion' : 'No motion';
+    word.textContent = moving ? word.dataset.moving : word.dataset.still;
     word.classList.toggle('moving', moving);
     level.textContent = `${score.toFixed(1)}×`;
   }

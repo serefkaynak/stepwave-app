@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quelqu’un utilise Stepwave là où vous vivez : ce que cela signifie</title>
+<meta name="description" content="Une note pour les personnes qui vivent avec quelqu’un qui utilise Stepwave : ce qu’il remarque, ce qu’il conserve, ce qui lui échappe, et ce que vous pouvez demander.">
+<link rel="canonical" href="https://serefkaynak.github.io/stepwave-app/fr/note.html">
+<link rel="alternate" hreflang="en" href="https://serefkaynak.github.io/stepwave-app/note.html">
+<link rel="alternate" hreflang="tr" href="https://serefkaynak.github.io/stepwave-app/tr/note.html">
+<link rel="alternate" hreflang="de" href="https://serefkaynak.github.io/stepwave-app/de/note.html">
+<link rel="alternate" hreflang="fr" href="https://serefkaynak.github.io/stepwave-app/fr/note.html">
+<link rel="alternate" hreflang="ja" href="https://serefkaynak.github.io/stepwave-app/ja/note.html">
+<link rel="alternate" hreflang="x-default" href="https://serefkaynak.github.io/stepwave-app/note.html">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eef3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14231e" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* The same paper, ink and typeface as index.html */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(../fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+:root {
+  color-scheme: light dark;
+  --paper: #eef3f0; --sheet: #fbfdfb; --rule: #d5e1da; --ink: #17302a; --soft: #52675f; --still: #2a5db0; --move: #d8401f;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14231e; --sheet: #1a2c26; --rule: #2e463d; --ink: #e6f0eb; --soft: #a3b8af; --still: #6f9fe6; --move: #f0704f; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.55 'Atkinson Hyperlegible Next', system-ui, sans-serif; }
+h1, h2, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+svg { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--still); outline-offset: 3px; border-radius: 2px; }
+.wrap { max-width: 44rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--ink); color: var(--paper); padding: 0.6rem 1rem; border-radius: 0.4rem; }
+.skip:focus { top: 1rem; }
+.top { padding-block: 1.75rem; }
+.mark { display: inline-block; }
+.mark svg { height: 1.6rem; width: auto; }
+h1 { margin-top: clamp(1rem, 4vw, 2.5rem); font-size: clamp(2rem, 5.5vw, 3.1rem); line-height: 1.05; font-weight: 800; letter-spacing: -0.032em; text-wrap: balance; }
+.lead { margin-top: 1.25rem; font-size: 1.2rem; line-height: 1.5; text-wrap: pretty; }
+.sheet { margin-top: 2.5rem; background: var(--sheet); border-radius: 0.75rem; box-shadow: 0 1px 0 var(--rule); padding: clamp(1.25rem, 4vw, 2.25rem); display: grid; gap: 1.5rem; }
+.sheet dt { font-weight: 700; }
+.sheet dd { margin-top: 0.25rem; }
+.part { margin-top: clamp(2.5rem, 7vw, 4rem); border-top: 1px solid var(--rule); padding-top: clamp(1.75rem, 5vw, 2.75rem); }
+h2 { font-size: clamp(1.4rem, 3vw, 1.75rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+.part > p { margin-top: 1rem; text-wrap: pretty; }
+.asks { margin-top: 1.25rem; display: grid; gap: 1rem; }
+.asks li { padding-left: 1.1rem; border-left: 3px solid var(--still); }
+.care li { border-left-color: var(--move); }
+.asks strong { display: block; font-weight: 700; }
+footer { margin-top: clamp(3rem, 8vw, 5rem); border-top: 1px solid var(--rule); padding-block: 2rem 3.5rem; font-size: 0.9375rem; color: var(--soft); }
+footer p + p, footer ul { margin-top: 0.6rem; }
+.langs { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink); }
+.langs [aria-current] { font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<header class="wrap top">
+  <a class="mark" href="./" aria-label="Stepwave, vers son site web">
+    <svg viewBox="0 0 11757 1898" aria-hidden="true"><path fill="currentColor" d="M488 1461.4Q865.6 1461.4 918.2 1308.6Q970.8 1155.8 970.8 1007.4Q970.8 839.8 903.6 776.6Q836.4 713.4 599.6 637.4Q480.4 601.6 433 580.7Q385.6 559.8 385.6 464.6Q385.6 404 410.8 384.5Q436 365 482.4 365Q522.8 365 549.4 386.2Q576 407.4 576 566.6H967.6Q967.6 405.8 912.8 248.6Q858 91.4 485.6 91.4Q108.8 91.4 54.6 239.6Q0.4 387.8 0.4 535Q0.4 704 69.2 776.5Q138 849 377.2 926.2Q490.4 958.2 535.2 983Q580 1007.8 580 1085Q580 1153 554.8 1170.4Q529.6 1187.8 485.8 1187.8Q443.6 1187.8 416.8 1166.4Q390 1145 390 982.6H0Q0 1161.8 53.6 1311.6Q107.2 1461.4 488 1461.4ZM1632.2 1470.1Q1761.8 1470.1 1880.5 1443.7V1209.3Q1819.8 1231.6 1753.7 1231.6Q1691.6 1231.6 1656.8 1205Q1622 1178.5 1622 1090.2V509.2H1931.5V266.7H1622V0.4H1272.2V266.7H1040.8V509.2H1272.2V1163.5Q1272.2 1337.9 1375.9 1404Q1479.6 1470.1 1632.2 1470.1ZM2632.5 1466Q2809.5 1466 2918.5 1431Q3026.5 1396 3103.5 1322Q3180.5 1249 3203.5 1138L2934.5 1054Q2912.5 1122 2878.5 1175Q2842.5 1227 2781.5 1250Q2720.5 1272 2632.5 1272Q2481.5 1272 2392.5 1182Q2320.5 1111 2306.5 951H3233.5Q3239.5 911 3239.5 861Q3239.5 575 3097.5 417Q2953.5 259 2626.5 259Q2310.5 259 2160.5 415Q2009.5 570 2009.5 862Q2009.5 1146 2159.5 1306Q2306.5 1466 2632.5 1466ZM2306.5 769Q2321.5 608 2393.5 540Q2484.5 453 2627.5 453Q2773.5 453 2856.5 532Q2921.5 602 2932.5 769ZM3379.5 1899H3654.5V1312Q3680.5 1332 3711.5 1352Q3886.5 1463 4135.5 1463Q4394.5 1463 4542.5 1311Q4690.5 1159 4690.5 863Q4690.5 567 4542.5 415.5Q4394.5 264 4135.5 264Q3886.5 264 3711.5 376Q3668.5 403 3636.5 430L3595.5 276H3379.5ZM3654.5 999V728Q3654.5 622 3771.5 536.5Q3888.5 451 4047.5 451Q4214.5 451 4313 546Q4411.5 641 4411.5 864Q4411.5 1089 4313 1183.5Q4214.5 1278 4047.5 1278Q3888.5 1278 3771.5 1192Q3654.5 1106 3654.5 999ZM5157.5 1455H5497.8L5808.1 526.9L6124.3 1455H6461L6812.6 279.1H6556.9L6287.9 1293.5H6285.7L5931.7 279.1H5688.5L5339.8 1295.8H5337.6L5060.5 279.1H4802.5ZM7540.5 1467.5Q7679.5 1467.5 7787.8 1444.3Q7896.1 1421.1 7974.7 1384.6Q8053.3 1348 8102.7 1307.5Q8152.1 1266.9 8171 1230.4L8186.1 1455H8384.9V713.9Q8384.9 569.2 8297.8 470.7Q8210.8 372.3 8049 321.4Q7887.3 270.6 7662 270.6Q7536 270.6 7419.8 290.7Q7303.7 310.8 7208 348.4Q7112.3 385.9 7045 441.3Q6977.8 496.7 6950.7 568.3L7164.7 655.9Q7189.8 578.3 7258.9 525Q7327.9 471.7 7431.9 444Q7535.8 416.4 7663.8 416.4Q7814.2 416.4 7925.3 449Q8036.4 481.6 8098.1 544Q8159.8 606.3 8159.8 696.7V763.2H7543.4Q7411.3 763.2 7299.1 781.6Q7187 800 7104.2 840.5Q7021.5 881 6976 946.8Q6930.6 1012.6 6930.6 1108.9Q6930.6 1207.7 6976 1276.4Q7021.4 1345.1 7104 1387.4Q7186.6 1429.6 7297.5 1448.6Q7408.4 1467.5 7540.5 1467.5ZM7578.2 1331Q7492.4 1331 7416.3 1319.9Q7340.2 1308.9 7281.6 1283.4Q7223 1257.9 7190.2 1214.2Q7157.4 1170.5 7157.4 1103Q7157.4 1037.6 7190.4 994.1Q7223.4 950.6 7280.3 926.7Q7337.2 902.9 7411 892.4Q7484.7 881.9 7566.3 881.9H8154.9V1093.8Q8125.4 1152.3 8049.2 1207.3Q7973 1262.2 7854.3 1296.6Q7735.6 1331 7578.2 1331ZM9187.9 1455H9414.6L10070.1 281.5H9875.9L9303.3 1327.7H9301.8L8729.7 281.5H8534.9ZM10969.1 1466Q11175.1 1466 11336.1 1423Q11497.1 1380 11598.1 1302Q11698.1 1226 11726.1 1135L11599.1 1080Q11572.1 1163 11498.1 1230Q11421.1 1296 11280.1 1335Q11141.1 1373 10969.1 1373Q10669.1 1373 10487.1 1246Q10320.1 1133 10305.1 909H11753.1Q11757.1 885 11757.1 858Q11757.1 573 11534.1 423Q11309.1 274 10964.1 274Q10634.1 274 10399.1 421Q10162.1 569 10162.1 865Q10162.1 1171 10390.1 1319Q10616.1 1466 10969.1 1466ZM10306.1 818Q10323.1 604 10496.1 492Q10687.1 366 10965.1 366Q11251.1 366 11430.1 484Q11596.1 596 11606.1 818Z"/></svg>
+  </a>
+</header>
+
+<main id="main" class="wrap">
+  <h1>Quelqu’un utilise Stepwave là où vous vivez</h1>
+  <p class="lead">Stepwave est un programme pour Mac qui remarque les mouvements à la maison dans les fluctuations du signal Wi-Fi. Il dit quelque chose de toutes les personnes qui y vivent : vous devriez donc savoir ce qu’il fait et ce qu’il ne peut pas faire.</p>
+
+  <dl class="sheet">
+    <div>
+      <dt>Ce qu’il fait</dt>
+      <dd>Il observe à quel point le signal Wi-Fi de cet ordinateur fluctue. Quand quelqu’un se déplace, le signal fluctue davantage, et Stepwave signale un mouvement.</dd>
+    </div>
+    <div>
+      <dt>Ce qu’il conserve</dt>
+      <dd>Quand un mouvement a commencé, quand il s’est terminé et quelle était son intensité, pour les 24 dernières heures, ainsi qu’une liste des derniers mouvements. Cette liste peut être effacée, et Stepwave indique alors quand cela a été fait.</dd>
+    </div>
+    <div>
+      <dt>Ce qu’il ne peut pas dire</dt>
+      <dd>Qui c’était, combien de personnes il y avait, ni ce qu’elles faisaient. Il n’a ni caméra ni micro. Il ne remarque pas une personne assise ou allongée sans bouger, et il réagit aussi aux animaux de compagnie, aux ventilateurs et aux mouvements derrière un mur. L’endroit du logement où le mouvement a eu lieu, il peut au mieux le deviner, et seulement avec du matériel supplémentaire.</dd>
+    </div>
+    <div>
+      <dt>Où cela va</dt>
+      <dd>Cela reste sur cet ordinateur. Cela ne va ailleurs que si la personne qui utilise Stepwave a configuré des messages vers un téléphone ou vers un système de maison connectée. Demandez-le-lui.</dd>
+    </div>
+    <div>
+      <dt>Comment voir qu’il fonctionne</dt>
+      <dd>Une petite maison dans la barre des menus, en haut de l’écran de cet ordinateur. Un clic dessus montre ce que Stepwave signale en ce moment.</dd>
+    </div>
+  </dl>
+
+  <section class="part">
+    <h2>Ce que vous pouvez demander</h2>
+    <p>Vous vivez là, vous aussi. Il est légitime de vouloir savoir, et légitime de dire non.</p>
+    <ul class="asks">
+      <li><strong>À le voir.</strong> Le panneau derrière la maison et la page des 24 dernières heures montrent tout ce que Stepwave sait. Il n’y a rien d’autre.</li>
+      <li><strong>À savoir où cela va.</strong> Si des messages sont envoyés, à quelles heures, et à qui.</li>
+      <li><strong>Des moments sans lui.</strong> Stepwave s’arrête quand on le quitte, et il ne mesure rien tant que cet ordinateur est en veille ou n’est pas là.</li>
+      <li><strong>Qu’il ne soit pas utilisé du tout.</strong> Dans de nombreux pays, surveiller à leur insu les personnes avec qui l’on vit est contraire à la loi.</li>
+    </ul>
+  </section>
+
+  <section class="part">
+    <h2>Si l’on ne vous a rien dit, et que poser la question ne vous paraît pas sans danger</h2>
+    <p>Parfois, un programme comme celui-ci est l’un des moyens par lesquels une personne en surveille une autre. Si cela peut être votre situation, prenez des précautions avant de changer quoi que ce soit.</p>
+    <ul class="asks care">
+      <li><strong>Le quitter ou le supprimer peut se remarquer.</strong> Une recherche à son sujet aussi, sur un ordinateur ou un téléphone que l’autre personne peut consulter.</li>
+      <li><strong>Renseignez-vous depuis un appareil auquel cette personne n’a pas accès.</strong> Le téléphone d’un ami ou d’une amie, ou un ordinateur dans une bibliothèque ou au travail.</li>
+      <li><strong>Des personnes qui connaissent bien ces situations peuvent vous aider à vous organiser.</strong> Le <a href="https://www.techsafety.org/resources-survivors">projet Safety Net</a> aux États-Unis et <a href="https://refugetechsafety.org/">Refuge Tech Safety</a> au Royaume-Uni expliquent comment ces technologies sont utilisées et ce qu’il faut faire. Une ligne d’écoute consacrée aux violences conjugales dans votre propre pays peut vous orienter vers le même type d’aide.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="./">Ce qu’est Stepwave et ce qu’il ne peut pas faire</a></p>
+    <ul class="langs" aria-label="Langues">
+      <li><a href="../note.html" lang="en" hreflang="en" data-also="This page is available in English">English</a></li>
+      <li><a href="../tr/note.html" lang="tr" hreflang="tr" data-also="Bu sayfanın Türkçesi var">Türkçe</a></li>
+      <li><a href="../de/note.html" lang="de" hreflang="de" data-also="Diese Seite gibt es auch auf Deutsch">Deutsch</a></li>
+      <li><a href="./note.html" lang="fr" hreflang="fr" data-also="Cette page existe aussi en français" aria-current="true">Français</a></li>
+      <li><a href="../ja/note.html" lang="ja" hreflang="ja" data-also="このページには日本語版があります">日本語</a></li>
+    </ul>
+    <p>Cette page ne dépose aucun cookie et ne charge rien depuis d’autres sites.</p>
+  </div>
+</footer>
+</body>
+</html>

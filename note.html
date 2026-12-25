@@ -6,6 +6,12 @@
 <title>Someone runs Stepwave where you live: what that means</title>
 <meta name="description" content="A note for the people who live with someone who runs Stepwave: what it notices, what it keeps, what it cannot tell, and what you can ask for.">
 <link rel="canonical" href="https://serefkaynak.github.io/stepwave-app/note.html">
+<link rel="alternate" hreflang="en" href="https://serefkaynak.github.io/stepwave-app/note.html">
+<link rel="alternate" hreflang="tr" href="https://serefkaynak.github.io/stepwave-app/tr/note.html">
+<link rel="alternate" hreflang="de" href="https://serefkaynak.github.io/stepwave-app/de/note.html">
+<link rel="alternate" hreflang="fr" href="https://serefkaynak.github.io/stepwave-app/fr/note.html">
+<link rel="alternate" hreflang="ja" href="https://serefkaynak.github.io/stepwave-app/ja/note.html">
+<link rel="alternate" hreflang="x-default" href="https://serefkaynak.github.io/stepwave-app/note.html">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#eef3f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14231e" media="(prefers-color-scheme: dark)">
@@ -18,6 +24,15 @@
   font-display: swap;
   font-weight: 200 800;
   src: url(fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 :root {
   color-scheme: light dark;
@@ -54,7 +69,9 @@ h2 { font-size: clamp(1.4rem, 3vw, 1.75rem); line-height: 1.15; font-weight: 800
 .care li { border-left-color: var(--move); }
 .asks strong { display: block; font-weight: 700; }
 footer { margin-top: clamp(3rem, 8vw, 5rem); border-top: 1px solid var(--rule); padding-block: 2rem 3.5rem; font-size: 0.9375rem; color: var(--soft); }
-footer p + p { margin-top: 0.6rem; }
+footer p + p, footer ul { margin-top: 0.6rem; }
+.langs { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink); }
+.langs [aria-current] { font-weight: 700; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -118,6 +135,13 @@ footer p + p { margin-top: 0.6rem; }
 <footer>
   <div class="wrap">
     <p><a href="./">What Stepwave is and what it cannot do</a></p>
+    <ul class="langs" aria-label="Languages">
+      <li><a href="./note.html" lang="en" hreflang="en" data-also="This page is available in English" aria-current="true">English</a></li>
+      <li><a href="tr/note.html" lang="tr" hreflang="tr" data-also="Bu sayfanın Türkçesi var">Türkçe</a></li>
+      <li><a href="de/note.html" lang="de" hreflang="de" data-also="Diese Seite gibt es auch auf Deutsch">Deutsch</a></li>
+      <li><a href="fr/note.html" lang="fr" hreflang="fr" data-also="Cette page existe aussi en français">Français</a></li>
+      <li><a href="ja/note.html" lang="ja" hreflang="ja" data-also="このページには日本語版があります">日本語</a></li>
+    </ul>
     <p>This page sets no cookies and loads nothing from other sites.</p>
   </div>
 </footer>

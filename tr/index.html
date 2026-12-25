@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="tr" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stepwave: evdeki hareketi WiFi sinyalinizde görün</title>
+<meta name="description" content="Stepwave, WiFi sinyalinizin ne kadar dalgalandığını izleyerek evde bir şeyin hareket edip etmediğini söyler. Kamera yok, ek donanım yok, hesap yok. Telefonunuza ya da Home Assistant’a haber verebilen, ücretsiz bir Mac uygulaması.">
+<link rel="canonical" href="https://serefkaynak.github.io/stepwave-app/tr/">
+<link rel="alternate" hreflang="en" href="https://serefkaynak.github.io/stepwave-app/">
+<link rel="alternate" hreflang="tr" href="https://serefkaynak.github.io/stepwave-app/tr/">
+<link rel="alternate" hreflang="de" href="https://serefkaynak.github.io/stepwave-app/de/">
+<link rel="alternate" hreflang="fr" href="https://serefkaynak.github.io/stepwave-app/fr/">
+<link rel="alternate" hreflang="ja" href="https://serefkaynak.github.io/stepwave-app/ja/">
+<link rel="alternate" hreflang="x-default" href="https://serefkaynak.github.io/stepwave-app/">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="theme-color" content="#eef3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14231e" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stepwave: evdeki hareketi WiFi sinyalinizde görün">
+<meta property="og:description" content="Kamera yok, ek donanım yok: WiFi’ye bağlı bir Mac yeter. Menü çubuğunda duran ücretsiz bir uygulama.">
+<meta property="og:url" content="https://serefkaynak.github.io/stepwave-app/tr/">
+<meta property="og:image" content="https://serefkaynak.github.io/stepwave-app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className = 'js';</script>
+<style>
+/* The look of the program itself: seismograph paper. A pale green sheet, blue ink while it is still,
+   red ink for motion. The colors and the typeface are the ones in web/src/index.css. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* The letters beyond those of English, French and German: ğ, ş, İ and their like */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(../fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+:root {
+  color-scheme: light dark;
+  --paper: #eef3f0;
+  --sheet: #fbfdfb;
+  --rule: #d5e1da;
+  --ink: #17302a;
+  --soft: #52675f;
+  --still: #2a5db0;
+  --move: #d8401f;
+  --shade: rgb(8 18 14 / 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14231e;
+    --sheet: #1a2c26;
+    --rule: #2e463d;
+    --ink: #e6f0eb;
+    --soft: #a3b8af;
+    --still: #6f9fe6;
+    --move: #f0704f;
+    --shade: rgb(0 0 0 / 0.5);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.55 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+}
+
+h1, h2, h3, p, ol, ul, figure { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--still); outline-offset: 3px; border-radius: 2px; }
+[id] { scroll-margin-top: 1.5rem; }
+
+code {
+  font: 0.9em ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  background: var(--paper);
+  border-radius: 0.3rem;
+  padding: 0.12em 0.4em;
+  white-space: nowrap;
+}
+
+.wrap { max-width: 70rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
+
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--ink); color: var(--paper); padding: 0.6rem 1rem; border-radius: 0.4rem; }
+.skip:focus { top: 1rem; }
+
+/* Top line */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-block: 1.75rem; }
+.mark svg { height: 1.6rem; width: auto; }
+.top ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; font-size: 1rem; }
+.top ul a { text-decoration: none; padding-block: 0.35rem; display: block; }
+.top ul a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+
+/* Pitch and instrument */
+.hero { display: grid; gap: clamp(2.5rem, 6vw, 4.5rem); padding-block: clamp(1.5rem, 5vw, 4rem) clamp(3.5rem, 8vw, 6rem); }
+@media (min-width: 60rem) {
+  .hero { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; }
+}
+
+h1 {
+  font-size: clamp(2.35rem, 5.1vw, 3.9rem);
+  line-height: 1.03;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.lead { margin-top: 1.5rem; font-size: clamp(1.15rem, 1.6vw, 1.3rem); line-height: 1.45; max-width: 34em; text-wrap: pretty; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.button {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 3.5rem;
+  padding: 0.6rem 1.35rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.button .sub { font-weight: 400; font-size: 0.875rem; opacity: 0.85; }
+.button.primary { background: var(--ink); color: var(--paper); }
+.button:hover { background: var(--sheet); }
+.button.primary:hover { background: var(--ink); transform: translateY(-2px); box-shadow: 0 6px 16px var(--shade); }
+.button:active { transform: none; box-shadow: none; }
+.fine { margin-top: 1.25rem; font-size: 0.9375rem; color: var(--soft); max-width: 36em; }
+
+.instrument figcaption { margin-top: 0.9rem; font-size: 0.9375rem; color: var(--soft); text-wrap: pretty; }
+.no-js .scope { display: none; }
+.scope { background: var(--sheet); border-radius: 0.75rem; overflow: hidden; box-shadow: 0 1px 0 var(--rule), 0 18px 40px -24px var(--shade); }
+.sim { background: var(--ink); color: var(--paper); text-align: center; font-size: 0.875rem; font-weight: 600; padding: 0.4rem 1rem; }
+.readout { padding: 1.5rem clamp(1.1rem, 3vw, 1.75rem) 1.6rem; }
+.state { font-size: clamp(3rem, 7.2vw, 4.9rem); line-height: 0.95; font-weight: 800; letter-spacing: -0.04em; }
+.state.moving { color: var(--move); }
+.level { margin-top: 0.6rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.chart { margin-top: 1.4rem; }
+.chart-title { font-size: 0.875rem; color: var(--soft); margin-left: 2.6rem; margin-bottom: 0.35rem; }
+.chart-title b { color: var(--ink); margin-right: 0.4rem; }
+.plot { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); gap: 0.5rem; }
+.ticks { position: relative; font-size: 0.75rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.ticks span { position: absolute; right: 0; transform: translateY(-50%); }
+.paper { position: relative; }
+.trace { width: 100%; height: 6.5rem; overflow: hidden; }
+.trace.low { height: 5rem; }
+.trace path { fill: none; vector-effect: non-scaling-stroke; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.trace .rule { stroke: var(--rule); stroke-width: 1; }
+.trace .limit { stroke: var(--ink); stroke-width: 1.25; stroke-dasharray: 5 4; stroke-linecap: butt; }
+.trace .still { stroke: var(--still); }
+.trace .move { stroke: var(--move); }
+.pen { position: absolute; right: -4px; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--ink); }
+.axis { display: flex; justify-content: space-between; margin: 0.3rem 0 0 2.6rem; font-size: 0.75rem; color: var(--soft); }
+
+/* Sections */
+.part { border-top: 1px solid var(--rule); padding-block: clamp(3.5rem, 8vw, 6rem); }
+h2 { font-size: clamp(1.75rem, 3.2vw, 2.4rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.028em; text-wrap: balance; }
+h3 { font-size: 1.2rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+.intro { margin-top: 1rem; font-size: 1.15rem; line-height: 1.5; max-width: 38em; text-wrap: pretty; }
+
+.steps { display: grid; gap: 2rem clamp(1.5rem, 4vw, 3rem); margin-top: 3rem; }
+@media (min-width: 48rem) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.steps li { border-top: 3px solid var(--still); padding-top: 1rem; }
+.steps li:last-child { border-top-color: var(--move); }
+.steps .count { font-size: 0.875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
+.steps h3 { margin-top: 0.35rem; }
+.steps p:last-child { margin-top: 0.6rem; }
+
+.shot { margin-top: 3rem; }
+.shot img { width: 100%; height: auto; border-radius: 0.75rem; box-shadow: 0 0 0 1px var(--rule), 0 24px 50px -30px var(--shade); }
+.shot figcaption, .panel-shot figcaption { margin-top: 0.8rem; font-size: 0.9375rem; color: var(--soft); }
+
+.more { display: grid; gap: 2rem clamp(1.5rem, 4vw, 3rem); margin-top: 3rem; }
+@media (min-width: 48rem) { .more { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.more p { margin-top: 0.5rem; }
+.tried { color: var(--soft); }
+.tag { margin-left: 0.3rem; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; color: var(--move); white-space: nowrap; }
+.tell { display: grid; gap: 2rem clamp(1.5rem, 4vw, 3rem); margin-top: 3rem; }
+@media (min-width: 40rem) { .tell { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 62rem) { .tell { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tell li { border-top: 3px solid var(--rule); padding-top: 1rem; }
+.tell p { margin-top: 0.5rem; }
+.tell .tried { margin-top: 0.5rem; font-size: 0.9375rem; }
+
+.mac { display: grid; gap: 3rem clamp(2rem, 6vw, 5rem); align-items: center; }
+@media (min-width: 54rem) { .mac { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); } }
+.points { margin-top: 2rem; display: grid; gap: 1.5rem; max-width: 36em; }
+.points p { margin-top: 0.35rem; }
+.houses { display: flex; gap: 1.5rem; margin-top: 1rem; }
+.houses figure { text-align: center; font-size: 0.875rem; color: var(--soft); }
+.houses svg { width: 4.5rem; height: 4.5rem; margin-bottom: 0.4rem; filter: drop-shadow(0 4px 8px var(--shade)); }
+.panel-shot { justify-self: center; max-width: 21rem; text-align: center; }
+.panel-shot img { height: auto; filter: drop-shadow(0 18px 30px var(--shade)); }
+
+@keyframes near { 0% { opacity: 0; } 25%, 100% { opacity: 1; } }
+@keyframes far { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.houses.bar svg { width: 5.5rem; height: auto; }
+/* The dot of the real icon: from small and faint to large and full, and back, in 2 seconds */
+@keyframes beat { 0%, 12% { transform: scale(0.55); opacity: 0.5; } 45%, 57% { transform: scale(1); opacity: 1; } 90%, 100% { transform: scale(0.55); opacity: 0.5; } }
+.bar-measuring .beat { transform-box: fill-box; transform-origin: center; animation: beat 2s ease-in-out infinite; }
+.house-moving .near { animation: near 1.6s steps(1) infinite; }
+.house-moving .far { animation: far 1.6s steps(1) infinite; }
+
+.ways { display: grid; gap: 1.5rem; margin-top: 2.5rem; }
+@media (min-width: 54rem) { .ways { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; } }
+.way { background: var(--sheet); border-radius: 0.75rem; padding: clamp(1.4rem, 3vw, 2.1rem); box-shadow: 0 1px 0 var(--rule); }
+.way h3 { font-size: 1.4rem; }
+.way .button { margin-top: 1.25rem; }
+.way ol { margin-top: 1.5rem; display: grid; gap: 0.9rem; counter-reset: step; }
+.way ol li { counter-increment: step; display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); }
+.way ol li::before { content: counter(step); font-weight: 800; color: var(--still); }
+.facts { margin: 0; padding-block: clamp(0.25rem, 3vw, 2.1rem); display: grid; gap: 1.4rem; align-content: start; max-width: 32em; }
+.facts dt { font-weight: 700; }
+.facts dd { margin: 0.2rem 0 0; color: var(--soft); }
+
+.limits { margin-top: 2.5rem; display: grid; gap: 1.4rem clamp(2rem, 5vw, 4rem); }
+@media (min-width: 48rem) { .limits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.limits li { padding-left: 1.1rem; border-left: 3px solid var(--rule); }
+.limits strong { display: block; font-weight: 700; }
+
+.private { display: grid; gap: 1.5rem clamp(2rem, 6vw, 5rem); }
+@media (min-width: 54rem) { .private { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
+.private .text { display: grid; gap: 1rem; max-width: 38em; }
+
+footer { border-top: 1px solid var(--rule); padding-block: 2.5rem 3.5rem; font-size: 0.9375rem; color: var(--soft); }
+footer .wrap { display: grid; gap: 1rem; }
+footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; color: var(--ink); }
+.langs [aria-current] { font-weight: 700; text-decoration: none; }
+/* Shown to a visitor whose browser asks for another language this page comes in */
+.also { background: var(--sheet); border-bottom: 1px solid var(--rule); padding: 0.6rem 1.25rem; text-align: center; font-size: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .button { transition: none; }
+  .house-moving .near, .house-moving .far, .bar-measuring .beat { animation: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<p class="also" data-also hidden></p>
+
+<header class="wrap top">
+  <a class="mark" href="./" aria-label="Stepwave, bu sayfanın başına">
+    <svg viewBox="0 0 11757 1898" aria-hidden="true"><path fill="currentColor" d="M488 1461.4Q865.6 1461.4 918.2 1308.6Q970.8 1155.8 970.8 1007.4Q970.8 839.8 903.6 776.6Q836.4 713.4 599.6 637.4Q480.4 601.6 433 580.7Q385.6 559.8 385.6 464.6Q385.6 404 410.8 384.5Q436 365 482.4 365Q522.8 365 549.4 386.2Q576 407.4 576 566.6H967.6Q967.6 405.8 912.8 248.6Q858 91.4 485.6 91.4Q108.8 91.4 54.6 239.6Q0.4 387.8 0.4 535Q0.4 704 69.2 776.5Q138 849 377.2 926.2Q490.4 958.2 535.2 983Q580 1007.8 580 1085Q580 1153 554.8 1170.4Q529.6 1187.8 485.8 1187.8Q443.6 1187.8 416.8 1166.4Q390 1145 390 982.6H0Q0 1161.8 53.6 1311.6Q107.2 1461.4 488 1461.4ZM1632.2 1470.1Q1761.8 1470.1 1880.5 1443.7V1209.3Q1819.8 1231.6 1753.7 1231.6Q1691.6 1231.6 1656.8 1205Q1622 1178.5 1622 1090.2V509.2H1931.5V266.7H1622V0.4H1272.2V266.7H1040.8V509.2H1272.2V1163.5Q1272.2 1337.9 1375.9 1404Q1479.6 1470.1 1632.2 1470.1ZM2632.5 1466Q2809.5 1466 2918.5 1431Q3026.5 1396 3103.5 1322Q3180.5 1249 3203.5 1138L2934.5 1054Q2912.5 1122 2878.5 1175Q2842.5 1227 2781.5 1250Q2720.5 1272 2632.5 1272Q2481.5 1272 2392.5 1182Q2320.5 1111 2306.5 951H3233.5Q3239.5 911 3239.5 861Q3239.5 575 3097.5 417Q2953.5 259 2626.5 259Q2310.5 259 2160.5 415Q2009.5 570 2009.5 862Q2009.5 1146 2159.5 1306Q2306.5 1466 2632.5 1466ZM2306.5 769Q2321.5 608 2393.5 540Q2484.5 453 2627.5 453Q2773.5 453 2856.5 532Q2921.5 602 2932.5 769ZM3379.5 1899H3654.5V1312Q3680.5 1332 3711.5 1352Q3886.5 1463 4135.5 1463Q4394.5 1463 4542.5 1311Q4690.5 1159 4690.5 863Q4690.5 567 4542.5 415.5Q4394.5 264 4135.5 264Q3886.5 264 3711.5 376Q3668.5 403 3636.5 430L3595.5 276H3379.5ZM3654.5 999V728Q3654.5 622 3771.5 536.5Q3888.5 451 4047.5 451Q4214.5 451 4313 546Q4411.5 641 4411.5 864Q4411.5 1089 4313 1183.5Q4214.5 1278 4047.5 1278Q3888.5 1278 3771.5 1192Q3654.5 1106 3654.5 999ZM5157.5 1455H5497.8L5808.1 526.9L6124.3 1455H6461L6812.6 279.1H6556.9L6287.9 1293.5H6285.7L5931.7 279.1H5688.5L5339.8 1295.8H5337.6L5060.5 279.1H4802.5ZM7540.5 1467.5Q7679.5 1467.5 7787.8 1444.3Q7896.1 1421.1 7974.7 1384.6Q8053.3 1348 8102.7 1307.5Q8152.1 1266.9 8171 1230.4L8186.1 1455H8384.9V713.9Q8384.9 569.2 8297.8 470.7Q8210.8 372.3 8049 321.4Q7887.3 270.6 7662 270.6Q7536 270.6 7419.8 290.7Q7303.7 310.8 7208 348.4Q7112.3 385.9 7045 441.3Q6977.8 496.7 6950.7 568.3L7164.7 655.9Q7189.8 578.3 7258.9 525Q7327.9 471.7 7431.9 444Q7535.8 416.4 7663.8 416.4Q7814.2 416.4 7925.3 449Q8036.4 481.6 8098.1 544Q8159.8 606.3 8159.8 696.7V763.2H7543.4Q7411.3 763.2 7299.1 781.6Q7187 800 7104.2 840.5Q7021.5 881 6976 946.8Q6930.6 1012.6 6930.6 1108.9Q6930.6 1207.7 6976 1276.4Q7021.4 1345.1 7104 1387.4Q7186.6 1429.6 7297.5 1448.6Q7408.4 1467.5 7540.5 1467.5ZM7578.2 1331Q7492.4 1331 7416.3 1319.9Q7340.2 1308.9 7281.6 1283.4Q7223 1257.9 7190.2 1214.2Q7157.4 1170.5 7157.4 1103Q7157.4 1037.6 7190.4 994.1Q7223.4 950.6 7280.3 926.7Q7337.2 902.9 7411 892.4Q7484.7 881.9 7566.3 881.9H8154.9V1093.8Q8125.4 1152.3 8049.2 1207.3Q7973 1262.2 7854.3 1296.6Q7735.6 1331 7578.2 1331ZM9187.9 1455H9414.6L10070.1 281.5H9875.9L9303.3 1327.7H9301.8L8729.7 281.5H8534.9ZM10969.1 1466Q11175.1 1466 11336.1 1423Q11497.1 1380 11598.1 1302Q11698.1 1226 11726.1 1135L11599.1 1080Q11572.1 1163 11498.1 1230Q11421.1 1296 11280.1 1335Q11141.1 1373 10969.1 1373Q10669.1 1373 10487.1 1246Q10320.1 1133 10305.1 909H11753.1Q11757.1 885 11757.1 858Q11757.1 573 11534.1 423Q11309.1 274 10964.1 274Q10634.1 274 10399.1 421Q10162.1 569 10162.1 865Q10162.1 1171 10390.1 1319Q10616.1 1466 10969.1 1466ZM10306.1 818Q10323.1 604 10496.1 492Q10687.1 366 10965.1 366Q11251.1 366 11430.1 484Q11596.1 596 11606.1 818Z"/></svg>
+  </a>
+  <nav aria-label="Bu sayfada">
+    <ul>
+      <li><a href="#how">Nasıl karar verir</a></li>
+      <li><a href="#mac">Mac’te</a></li>
+      <li><a href="#tell">Mesajlar</a></li>
+      <li><a href="#get">İndirin</a></li>
+      <li><a href="#limits">Sınırlar</a></li>
+      <li><a href="https://github.com/serefkaynak/stepwave-app">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="wrap hero">
+    <div>
+      <h1>Evdeki hareketi WiFi sinyalinizin dalgalanmasında görün.</h1>
+      <p class="lead">Stepwave, sinyalin ne kadar dalgalandığını izler ve bir şey hareket ettiğinde bunu söyler. Kamera yok, ek donanım yok: WiFi’ye bağlı bir Mac yeter.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.10.0/Stepwave-0.10.0-mac.zip" data-download="mac">
+          <span>Mac için indirin</span>
+          <span class="sub">Sürüm <span data-version>0.10.0</span>, yaklaşık 1 MB</span>
+        </a>
+        <a class="button" href="#how">
+          <span>Nasıl karar verir</span>
+        </a>
+      </div>
+      <p class="fine">Ücretsiz, imzalı ve noter tasdikli; macOS 11 ya da sonrası için. Hesap yok, bulut yok, kimseye bilgi gönderen hiçbir şey yok. Hareketi fark eder, kıpırdamadan oturan bir insanı değil; bir alarm sistemi de değildir: <a href="#limits">neleri yapamaz</a>.</p>
+    </div>
+
+    <figure class="instrument">
+      <div class="scope" aria-hidden="true">
+        <p class="sim">Simülasyon: gerçek bir ölçüm değil.</p>
+        <div class="readout">
+          <p class="state" data-state data-still="Hareket yok" data-moving="Hareket var">Hareket yok</p>
+          <p class="level">Sakin düzeye göre etkinlik: <span data-level>1.0×</span></p>
+          <div class="chart">
+            <p class="chart-title"><b>Sinyal gücü (dBm)</b></p>
+            <div class="plot">
+              <div class="ticks"><span style="top:25%">−45</span><span style="top:50%">−48</span><span style="top:75%">−51</span></div>
+              <div class="paper">
+                <svg class="trace" viewBox="0 0 600 110" preserveAspectRatio="none">
+                  <path class="rule" d="M0 27.5H600M0 55H600M0 82.5H600"/>
+                  <path class="still" data-signal="still"/>
+                  <path class="move" data-signal="move"/>
+                </svg>
+                <span class="pen" data-pen style="top:50%"></span>
+              </div>
+            </div>
+          </div>
+          <div class="chart">
+            <p class="chart-title"><b>Etkinlik</b> kesikli çizgi: hareket sayılır</p>
+            <div class="plot">
+              <div class="ticks"><span style="top:75%">3×</span><span style="top:91.67%">1×</span></div>
+              <div class="paper">
+                <svg class="trace low" viewBox="0 0 600 84" preserveAspectRatio="none">
+                  <path class="rule" d="M0 77H600"/>
+                  <path class="limit" d="M0 63H600"/>
+                  <path class="still" data-activity="still"/>
+                  <path class="move" data-activity="move"/>
+                </svg>
+              </div>
+            </div>
+            <p class="axis"><span>1 dk önce</span><span>şimdi</span></p>
+          </div>
+        </div>
+      </div>
+      <figcaption>Stepwave’in gösterdiği şey, burada yapay bir sinyalle: sinyalin son bir dakikadaki gücü ve sakin düzeye göre ne kadar dalgalandığı. Bu düzeyin 3 katı aşılınca başlık “Hareket var” olur.</figcaption>
+    </figure>
+  </section>
+
+  <section class="part" id="how">
+    <div class="wrap">
+      <h2>Nasıl karar verir</h2>
+      <p class="intro">Odada yürüyen biri, radyo dalgalarının Mac’iniz ile yönlendirici (modem) arasında izlediği yolları değiştirir ve sinyalin gücü dalgalanır. Stepwave bu dalgalanmayı ölçer.</p>
+      <ol class="steps">
+        <li>
+          <p class="count">1. adım</p>
+          <h3>Sinyali saniyede 10 kez okur</h3>
+          <p>Her yarım saniyede, sinyalin son 8 saniyede ne kadar dalgalandığını ölçer.</p>
+        </li>
+        <li>
+          <p class="count">2. adım</p>
+          <h3>Bunu sakin düzeyle karşılaştırır</h3>
+          <p>Sakin düzey, son 30 dakikanın en sakin onda biridir. Program çalışırken öğrenilir; bu yüzden ayarlanacak bir şey yoktur. Mac’in yerini değiştirdiğinizde de yeni yerine uyum sağlar.</p>
+        </li>
+        <li>
+          <p class="count">3. adım</p>
+          <h3>Sakin düzeyin 3 katında hareket bildirir</h3>
+          <p>Sayfada “Hareket var” yazar. Dinleyen bir erişim noktasıyla 2 katı yeter. 10 sakin saniyenin ardından hareket biter ve geçmişe eklenir.</p>
+        </li>
+      </ol>
+
+      <figure class="shot">
+        <img src="../panel.png" width="1600" height="1512" loading="lazy" alt="Hareket sırasında sayfa: kırmızı bir başlık, son iki dakikanın sinyal gücü ve evin 3B modelinde bir figür">
+        <figcaption>Hareket sırasında sayfa; burada simülasyon verileriyle ve İngilizce sürümüyle görülüyor. Odaların 3B modeli için dinleyen bir erişim noktası gerekir ve bu model deneyseldir.</figcaption>
+      </figure>
+
+      <div class="more">
+        <div>
+          <h3>Kendi eviniz için bir test</h3>
+          <p>3 dakika boyunca sesli yönergeler size ne zaman kıpırdamadan duracağınızı, ne zaman yürüyeceğinizi söyler. Sonunda Stepwave’in sizin evinizde ne sıklıkta doğru karar verdiğini bilirsiniz.</p>
+        </div>
+        <div>
+          <h3>Günün geçmişi</h3>
+          <p>Son 24 saatin sinyali ve her hareketin başladığı saat ile ne kadar sürdüğü.</p>
+        </div>
+        <div>
+          <h3>Hareket hangi odada <span class="tag">deneysel</span></h3>
+          <p>Sniffer modundaki bir Cisco erişim noktası, yerinde duran her cihazı duyar. Odalarınızda bir oda turu yaptıktan sonra, 3B modeldeki bir figür en olası odada durur. <span class="tried">Bu şimdiye kadar yalnızca simüle edilmiş evlerde sınandı; bu yüzden bir tahmin olarak görün. Ayarlardan siz açana kadar kapalıdır.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="mac">
+    <div class="wrap mac">
+      <div>
+        <h2>Mac’te menü çubuğunda durur</h2>
+        <p class="intro">Uygulama, sayfayı kendi penceresinde gösterir ve menü çubuğuna küçük bir ev koyar. Pencereyi kapatsanız da ölçmeyi sürdürür.</p>
+        <ul class="points">
+          <li>
+            <h3>Bir şey hareket edince simge de hareket eder</h3>
+            <p>Evin içindeki sinyal kırmızıya döner ve büyür; hem menü çubuğunda hem Dock’ta.</p>
+            <div class="houses">
+              <figure>
+                <svg viewBox="100 100 824 824" role="img" aria-label="Hiçbir şey hareket etmezken simge: içinde soluk bir sinyal olan bir ev">
+                  <defs>
+                    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25473d"/><stop offset="1" stop-color="#0f211c"/></linearGradient>
+                  </defs>
+                  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#ground)"/>
+                  <g fill="none" stroke="#e6f0eb" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M306 452V770H718V452" stroke-width="50"/>
+                    <path d="M232 490L512 238L792 490" stroke-width="50"/>
+                    <path d="M597.1 623.5A108 108 0 0 0 426.9 623.5" stroke-width="36"/>
+                    <path d="M659.1 566.6A192 192 0 0 0 364.9 566.6" stroke-width="36" stroke-opacity=".6"/>
+                  </g>
+                  <circle cx="512" cy="690" r="42" fill="#ec6645"/>
+                </svg>
+                <figcaption>Hareket yok</figcaption>
+              </figure>
+              <figure>
+                <svg class="house-moving" viewBox="100 100 824 824" role="img" aria-label="Hareket sırasında simge: sinyal kırmızıdır ve dışa doğru büyür">
+                  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#ground)"/>
+                  <g fill="none" stroke="#e6f0eb" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M306 452V770H718V452" stroke-width="50"/>
+                    <path d="M232 490L512 238L792 490" stroke-width="50"/>
+                    <path class="near" d="M597.1 623.5A108 108 0 0 0 426.9 623.5" stroke="#ec6645" stroke-width="36"/>
+                    <path class="far" d="M659.1 566.6A192 192 0 0 0 364.9 566.6" stroke="#ec6645" stroke-width="36"/>
+                  </g>
+                  <circle cx="512" cy="690" r="42" fill="#ec6645"/>
+                </svg>
+                <figcaption>Hareket var</figcaption>
+              </figure>
+            </div>
+          </li>
+          <li>
+            <h3>Mavi bir nokta, ölçüm yapıldığını gösterir</h3>
+            <p>Ölçümler geldiği sürece menü çubuğundaki evin içindeki nokta mavidir ve nabız gibi atar. Ölçüm gelmediğinde, örneğin WiFi kapalı olduğu için, nokta sadedir ve kıpırdamadan durur.</p>
+            <div class="houses bar">
+              <figure>
+                <svg class="bar-measuring" viewBox="-7 -4 32 26" role="img" aria-label="Stepwave ölçüm yaparken menü çubuğundaki ev: noktası mavidir ve nabız gibi atar">
+                  <rect x="-7" y="-4" width="32" height="26" rx="6" fill="#1c1c1e"/>
+                  <g fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3.4 7.9V15.6H14.6V7.9"/>
+                    <path d="M1.7 8.7L9 2.3L16.3 8.7"/>
+                  </g>
+                  <circle class="beat" cx="9" cy="12.8" r="2" fill="#5ca0ff"/>
+                </svg>
+                <figcaption>Ölçüm yapılıyor</figcaption>
+              </figure>
+              <figure>
+                <svg viewBox="-7 -4 32 26" role="img" aria-label="Ölçüm gelmezken menü çubuğundaki ev: soluktur, noktası sadedir">
+                  <rect x="-7" y="-4" width="32" height="26" rx="6" fill="#1c1c1e"/>
+                  <g opacity="0.4">
+                    <g fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3.4 7.9V15.6H14.6V7.9"/>
+                      <path d="M1.7 8.7L9 2.3L16.3 8.7"/>
+                    </g>
+                    <circle cx="9" cy="12.8" r="1.1" fill="#fff"/>
+                  </g>
+                </svg>
+                <figcaption>Ölçüm yok</figcaption>
+              </figure>
+            </div>
+          </li>
+          <li>
+            <h3>Eve tıklayınca bir panel açılır</h3>
+            <p>Panel, şu anda ne olduğunu ve son hareketi gösterir; en sık başvurduğunuz ayarlar da buradadır: sinyal kaynağı, hassasiyet, mesajların ne zaman gönderileceği ve Stepwave’in oturum açıldığında açılıp açılmayacağı.</p>
+          </li>
+        </ul>
+      </div>
+      <figure class="panel-shot">
+        <img src="../menu-panel.png" width="772" height="1660" loading="lazy" alt="Menü çubuğu simgesinin altındaki panel: “Hareket yok” başlığı, sinyal gücünü ve etkinliği gösteren küçük bir grafik, son hareket; ayrıca sinyal kaynağı, hassasiyet ve mesajların ne zaman gönderileceği için kontroller">
+        <figcaption>Panel; burada simülasyonla ve İngilizce sürümüyle görülüyor.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" id="tell">
+    <div class="wrap">
+      <h2>Size, telefonunuza ve akıllı evinize haber verebilir</h2>
+      <p class="intro">Siz bir zaman seçene kadar Stepwave kendiliğinden hiçbir şey söylemez. Seçtikten sonra, bir şey hareket ettiğinde Mac’te bir bildirim gösterir ve haberi sizin belirttiğiniz yere iletir.</p>
+      <ul class="tell">
+        <li>
+          <h3>Siz evde yokken ya da gece</h3>
+          <p>Mesajları evden çıkarken açın, döndüğünüzde kapatın; ya da her gün seçtiğiniz iki saat arasında gelsinler, örneğin 23:00 ile 07:00 arasında. Siz başka türlü seçmedikçe en çok 10 dakikada bir mesaj gelir.</p>
+        </li>
+        <li>
+          <h3>Yalnızca bir süre devam eden hareket</h3>
+          <p>Oradan geçen bir evcil hayvan, çoğu zaman bir insandan daha çabuk uzaklaşır. Stepwave ikisini birbirinden ayıramaz; ama 5, 10 ya da 20 saniye içinde biten her şeyi dışarıda bırakabilir.</p>
+        </li>
+        <li>
+          <h3>Hiçbir şey hareket etmediğinde</h3>
+          <p>4, 8, 12 ya da 18 saat boyunca hareket olmazsa bir mesaj. Yalnızca Stepwave’in ölçüm yaptığı süre sayılır.</p>
+          <p class="tried">Kıpırdamadan oturan ya da yatan birini fark etmez; bu yüzden bir insana göz kulak olmanın yerini tutamaz.</p>
+        </li>
+        <li>
+          <h3>Telefonunuza</h3>
+          <p>Bir web adresi verin, her mesaj oraya da gitsin: <a href="https://ntfy.sh/">ntfy</a>, bir Telegram botu, Home Assistant’ın bir webhook’u ya da POST kabul eden başka herhangi bir yer.</p>
+          <p class="tried">Siz doldurana kadar kapalıdır. Aynı Mac’teki bir alıcıyla denendi; bu hizmetlerin kendileriyle henüz denenmedi.</p>
+        </li>
+        <li>
+          <h3>Home Assistant’a</h3>
+          <p>MQTT aracı sunucunuzun (broker) adresini verin; Home Assistant’ta Stepwave adlı bir hareket sensörü kendiliğinden belirir ve otomasyonlarınız için hazırdır.</p>
+          <p class="tried">Siz doldurana kadar kapalıdır. Bir Mosquitto aracı sunucusuyla denendi; Home Assistant’ın kendisiyle henüz denenmedi.</p>
+        </li>
+        <li>
+          <h3>Sizden habersiz hiçbir şey olmaz</h3>
+          <p>Mesajlar Mac’inizden doğrudan sizin verdiğiniz adrese gider, başka kimseye gitmez. Stepwave’in kendi sunucusu yoktur.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="part" id="get">
+    <div class="wrap">
+      <h2>Stepwave’i indirin</h2>
+      <p class="intro">Ücretsizdir ve hiçbir yere kaydolmanız gerekmez.</p>
+      <div class="ways">
+        <article class="way">
+          <h3>Mac uygulaması</h3>
+          <a class="button primary" href="https://github.com/serefkaynak/stepwave-app/releases/download/v0.10.0/Stepwave-0.10.0-mac.zip" data-download="mac">
+            <span>Stepwave <span data-version>0.10.0</span> sürümünü Mac için indirin</span>
+            <span class="sub">ZIP dosyası, yaklaşık 1 MB</span>
+          </a>
+          <ol>
+            <li><span>ZIP dosyasını açın ve <strong>Stepwave</strong>’i Uygulamalar klasörünüze taşıyın.</span></li>
+            <li><span>Uygulamayı açın. macOS, internetten indirilmiş bir uygulamayı açmak isteyip istemediğinizi bir kez sorar.</span></li>
+            <li><span>Mac’i sabit bir yere koyun ve 10 saniye boyunca çevresinde dolaşın. Sinyal sizi görüyorsa sayfada “Hareket var” yazar.</span></li>
+          </ol>
+        </article>
+        <dl class="facts">
+          <div>
+            <dt>Gerekenler</dt>
+            <dd>macOS 11 ya da sonrası ve <a href="https://nodejs.org/">Node.js</a> 18.17 ya da sonrası. Node.js’i bulamazsa Stepwave bunu size söyler.</dd>
+          </div>
+          <div>
+            <dt>İmzalı ve noter tasdikli</dt>
+            <dd>Apple, uygulamayı bilinen kötü amaçlı yazılımlara karşı denetledi.</dd>
+          </div>
+          <div>
+            <dt>Sizden istedikleri</dt>
+            <dd>Hesap da parola da istemez. Mesajları açtığınızda macOS, Stepwave’in bildirim gösterip gösteremeyeceğini bir kez sorar.</dd>
+          </div>
+          <div>
+            <dt>Şimdiye kadar nerede denendi</dt>
+            <dd>Apple çipli, macOS 27 yüklü tek bir MacBook’ta. Intel Mac’ler için olan bölüm de birlikte derleniyor, ama hiç çalıştırılmadı. Sizin Mac’inizde çalışmazsa lütfen <a href="https://github.com/serefkaynak/stepwave-app/issues">bir sorun kaydı (issue) açın</a> ve ne olduğunu yazın.</dd>
+          </div>
+          <div>
+            <dt>Diller</dt>
+            <dd>İngilizce, Türkçe, Almanca, Fransızca ve Japonca. Stepwave, Mac’inizin dilini kullanır; ayarlarından başka bir dil seçebilirsiniz. Çeviriler makineyle yapıldı; ana dili bu diller olan kişilerce henüz denetlenmedi.</dd>
+          </div>
+          <div>
+            <dt>Yalnızca Mac</dt>
+            <dd>Windows ya da Linux için indirilecek bir sürüm yoktur.</dd>
+          </div>
+        </dl>
+      </div>
+      <p class="fine"><a href="https://github.com/serefkaynak/stepwave-app/blob/main/README.tr.md">GitHub’daki kılavuz</a>; paneli, testi, mesajları, Home Assistant’ı, dinleyen bir erişim noktasını ve uygulamanın nasıl kaldırılacağını anlatır.</p>
+    </div>
+  </section>
+
+  <section class="part" id="limits">
+    <div class="wrap">
+      <h2>Neleri yapamaz</h2>
+      <p class="intro">Sinyal gücü kaba bir ölçüm aracıdır. Ona güvenmeden önce bunu bilmek daha iyidir.</p>
+      <ul class="limits">
+        <li><strong>Hareketi algılar, varlığı değil.</strong> Kıpırdamadan oturan ya da uyuyan biri görünmez.</li>
+        <li><strong>İnsanları sayamaz ve tanıyamaz.</strong> Kaç kişi olduklarını da kim olduklarını da bilmez.</li>
+        <li><strong>Kaçırdığı hareketler olur.</strong> Mac ile yönlendirici arasındaki hattan uzakta olup bitenler sinyali en az değiştirir ve ilk gözden kaçan da onlardır.</li>
+        <li><strong>Yanlış alarmlar olur.</strong> Evcil hayvanlar, vantilatörler ve perdeler buna yol açabilir. Mac’in başında oturan kişi de yol açabilir: en ağır basan, hemen yanındaki harekettir. En iyi, hep aynı yerde duran ve kimsenin kullanmadığı bir Mac’te çalışır.</li>
+        <li><strong>Duvarlar onu durdurmaz.</strong> Radyo dalgaları duvarlardan geçer; bu yüzden yan odadaki ya da komşudaki hareket de görünebilir. Öyle olursa hassasiyeti düşürün.</li>
+        <li><strong>Bazı Mac’ler fazla kaba ölçer.</strong> macOS sinyali 1 dB’lik adımlarla bildirir ve bazı WiFi kartları bu değeri seyrek yeniler. 3 dakikalık test bunu anlamanız içindir.</li>
+        <li><strong>Eşikler şimdilik az kanıta dayanıyor.</strong> Bir ev ile bir ofisten alınan kayıtlar ve simüle edilmiş evler.</li>
+        <li><strong>Bir alarm sistemi değildir ve kimseye göz kulak olmaz.</strong> Bir hırsızı yakalaması ya da bakıma ihtiyacı olan birini gözetmesi için ona güvenmeyin.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="part" id="data">
+    <div class="wrap private">
+      <h2>Ölçtükleri sizde kalır</h2>
+      <div class="text">
+        <p>Stepwave’in kaydettiği her şey Mac’inizdeki bir klasörde tutulur ve sayfa yalnızca o Mac’te açılır. Hesap yok, bulut yok, telemetri yok: Stepwave’in bir şey gönderebileceği bir sunucusu yoktur.</p>
+        <p>Mac’ten bir şey ancak siz kendiniz bağladığınızda çıkar: mesajlar için bir adrese ya da bir MQTT aracı sunucusuna. Siz doldurana kadar ikisi de boştur; dışarı giden de mesajın kendisidir: bir şeyin hareket ettiği ve ne zamandan beri hareket ettiği.</p>
+        <p>Dinleyen bir erişim noktasıyla çalışırken Stepwave paketlerin içine asla bakmaz; cihazların adresleri de kaydedilmeden önce karıştırılır. Yine de böyle bir dinleyici, kanalındaki herkesin paketlerini duyar; bu yüzden size ait olmayan bir ağda önce izin alın.</p>
+        <p>Birlikte yaşadığınız kişilere de söyleyin. Geçmiş, birinin ne zaman ayakta olduğunu gösterir ve bu konuda onların da söz hakkı vardır. Stepwave, ilk kez çalışmaya başlamadan önce size onları sorar; ayrıca <a href="note.html">onlar için bir not</a> da vardır. Bu not, Stepwave’in ne yaptığını ve neleri yapamadığını anlatır.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <ul>
+      <li><a href="https://github.com/serefkaynak/stepwave-app/blob/main/README.tr.md">GitHub’daki kılavuz</a></li>
+      <li><a href="https://github.com/serefkaynak/stepwave-app/releases">Tüm sürümler</a></li>
+      <li><a href="https://github.com/serefkaynak/stepwave-app/issues">Sorun bildirin</a></li>
+    </ul>
+    <ul class="langs" aria-label="Diller">
+      <li><a href="../" lang="en" hreflang="en" data-also="This page is available in English">English</a></li>
+      <li><a href="./" lang="tr" hreflang="tr" data-also="Bu sayfanın Türkçesi var" aria-current="true">Türkçe</a></li>
+      <li><a href="../de/" lang="de" hreflang="de" data-also="Diese Seite gibt es auch auf Deutsch">Deutsch</a></li>
+      <li><a href="../fr/" lang="fr" hreflang="fr" data-also="Cette page existe aussi en français">Français</a></li>
+      <li><a href="../ja/" lang="ja" hreflang="ja" data-also="このページには日本語版があります">日本語</a></li>
+    </ul>
+    <p>Bu sayfa çerez kullanmaz ve başka sitelerden hiçbir şey yüklemez. Atkinson Hyperlegible Next yazı tipiyle dizilmiştir; bu yazı tipi <a href="../fonts/OFL.txt">SIL Open Font License</a> kapsamında kullanılır.</p>
+  </div>
+</footer>
+
+<script>
+// A visitor whose browser asks for another language of this page is told that it exists
+(() => {
+  const here = document.documentElement.lang;
+  for (const wanted of navigator.languages ?? []) {
+    const code = wanted.toLowerCase().split('-')[0];
+    if (code === here) return;
+    const link = document.querySelector(`.langs a[hreflang="${code}"]`);
+    if (!link) continue;
+    const offer = link.cloneNode();
+    offer.removeAttribute('aria-current');
+    offer.textContent = link.dataset.also;
+    const line = document.querySelector('[data-also]');
+    line.append(offer);
+    line.hidden = false;
+    return;
+  }
+})();
+</script>
+
+<script>
+// The instrument at the top: a made-up signal, judged by the rule the program itself uses. Ten readings
+// a second, a swing over the last 8 seconds, a quiet level from the calmest tenth, motion at 3 times
+// that, over after 10 calm seconds. Time runs faster here than in a home, so that a visitor sees both.
+(() => {
+  const scope = document.querySelector('.scope');
+  if (!scope) return;
+  const part = (name) => scope.querySelector(name);
+  const word = part('[data-state]');
+  const level = part('[data-level]');
+  const pen = part('[data-pen]');
+  const signal = { false: part('[data-signal="still"]'), true: part('[data-signal="move"]') };
+  const activity = { false: part('[data-activity="still"]'), true: part('[data-activity="move"]') };
+
+  const RATE = 10; // readings per second
+  const SHOWN = 60; // seconds on the paper
+  const SPEED = 2.5; // seconds here per second of yours
+  const EVERY = 60; // somebody walks once in so many seconds
+  const LASTS = 9; // and for this long
+  const FIRST = 4; // the first walk after the page opens
+  const WIDTH = 600;
+
+  // The same numbers on every visit
+  let seed = 20261225;
+  const chance = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const noise = () => {
+    let sum = 0;
+    for (let i = 0; i < 6; i++) sum += chance();
+    return (sum - 3) / Math.SQRT1_2;
+  };
+
+  const readings = []; // { t, v, m }: time, dBm, whether motion was being reported
+  const scores = []; // { t, v, m }: time, swing compared with the quiet level
+  const swings = [];
+  let halves = [];
+  let batch = [];
+  let count = Math.round((-SHOWN - 30) * RATE);
+  let walk = null;
+  let turn = [0, 0];
+  let moving = false;
+  let calmSince = null;
+  let score = 1;
+
+  function read() {
+    const t = count / RATE;
+    count++;
+    const since = (((t - FIRST) % EVERY) + EVERY) % EVERY;
+    const which = Math.floor((t - FIRST) / EVERY);
+    if (which !== walk) {
+      walk = which;
+      turn = [chance() * 6.283, chance() * 6.283];
+    }
+    let v = -48 + 0.45 * noise();
+    if (since < LASTS) {
+      const ease = Math.min(1, since / 0.6, (LASTS - since) / 0.6);
+      v += ease * (2.3 * Math.sin((6.283 * since) / 2.3 + turn[0]) + 1.5 * Math.sin((6.283 * since) / 0.85 + turn[1]) + 0.8 * noise());
+    }
+    v = Math.round(v); // cards report whole dB
+    readings.push({ t, v, m: moving });
+    while (readings[0].t < t - SHOWN - 1) readings.shift();
+
+    batch.push(v);
+    if (batch.length < RATE / 2) return;
+    halves.push(batch.reduce((a, b) => a + b) / batch.length);
+    batch = [];
+    if (halves.length > 16) halves.shift();
+    if (halves.length < 16) return;
+    const swing = Math.max(...halves) - Math.min(...halves);
+    swings.push(swing);
+    if (swings.length > 600) swings.shift();
+    const quiet = Math.max(0.4, [...swings].sort((a, b) => a - b)[Math.floor(swings.length / 10)]);
+    score = swing / quiet;
+    if (score >= 3) {
+      moving = true;
+      calmSince = null;
+    } else if (moving) {
+      calmSince ??= t;
+      if (t - calmSince >= 10) {
+        moving = false;
+        calmSince = null;
+      }
+    }
+    scores.push({ t, v: score, m: moving });
+    while (scores[0].t < t - SHOWN - 1) scores.shift();
+  }
+
+  // Blue line while still, red line during motion, each a path of its own
+  function lines(points, from, y, held) {
+    const d = { false: '', true: '' };
+    let open = null;
+    let last = null;
+    for (const p of points) {
+      const px = (((p.t - from) / SHOWN) * WIDTH).toFixed(1);
+      const py = y(p.v).toFixed(1);
+      if (last) {
+        if (open !== p.m) {
+          d[p.m] += `M${last[0]} ${last[1]}`;
+          open = p.m;
+        }
+        d[p.m] += held ? `H${px}V${py}` : `L${px} ${py}`;
+      }
+      last = [px, py];
+    }
+    return d;
+  }
+
+  const dBm = (v) => Math.min(110, Math.max(0, ((-42 - v) / 12) * 110));
+  const times = (v) => 84 - (Math.min(v, 12) / 12) * 84;
+  let said = '';
+
+  function show(now) {
+    while (count / RATE <= now) read();
+    const from = now - SHOWN;
+    const a = lines(readings, from, dBm, false);
+    const b = lines(scores, from, times, true);
+    for (const m of [false, true]) {
+      signal[m].setAttribute('d', a[m]);
+      activity[m].setAttribute('d', b[m]);
+    }
+    pen.style.top = `${(dBm(readings[readings.length - 1].v) / 110) * 100}%`;
+    pen.style.background = moving ? 'var(--move)' : '';
+    const say = `${moving}${score.toFixed(1)}`;
+    if (say === said) return;
+    said = say;
+    word.textContent = moving ? word.dataset.moving : word.dataset.still;
+    word.classList.toggle('moving', moving);
+    level.textContent = `${score.toFixed(1)}×`;
+  }
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let now = 0;
+  let before = null;
+  let drawn = 0;
+  let frame = 0;
+  let inView = true;
+
+  function tick(at) {
+    frame = requestAnimationFrame(tick);
+    if (before === null) before = at;
+    now += (Math.min(at - before, 250) / 1000) * SPEED; // a pause does not make it race ahead
+    before = at;
+    if (at - drawn < 33) return;
+    drawn = at;
+    show(now);
+  }
+
+  function run() {
+    cancelAnimationFrame(frame);
+    before = null;
+    if (calm.matches) {
+      // No moving picture: one sheet, taken in the middle of a walk
+      now = Math.max(now, FIRST + 7);
+      show(now);
+    } else if (inView) {
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  calm.addEventListener('change', run);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((seen) => {
+      inView = seen[seen.length - 1].isIntersecting;
+      run();
+    }).observe(scope);
+  }
+  show(now);
+  run();
+})();
+</script>
+</body>
+</html>
